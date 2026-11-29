@@ -99,6 +99,8 @@ VeriTabaniProje/
 - **Veritabanı (SQL):** Temel varlıkları kapsayan `oda`, `musteri` ve `rezervasyon` tabloları DDL şemasına eklendi. (12.11.2026)
 - **Backend (Entity):** JPA/Hibernate eşleştirmeleri için `Oda` ve `Musteri` entity sınıfları oluşturuldu. (12.11.2026)
 - **Dokümantasyon (ER Diyagramı):** 9 tablolu veritabanı mimarisini ve ilişkilerini gösteren `schema.png` diyagramı `database/` dizinine ve `README.md` dosyasına eklendi. (21.11.2026)
+- **Veritabanı (SQL):** Veritabanı şeması yeniden düzenlendi. `OdaTipi`, `SezonFiyati`, `Misafir`, `Kullanici`, `Personel`, `Rezervasyon`, `Konaklama`, `EkHizmet`, `KonaklamaHizmeti`, `Odeme`, `TemizlikKaydi` ve `IslemLog` tabloları oluşturuldu. Foreign Key ilişkileri, veri bütünlüğü kısıtlamaları ve CHECK kontrolleri eklendi. (29.11.2026)
+- **Dokümantasyon (ER Diyagramı):** Güncellenen veritabanı şemasına uygun ER diyagramı oluşturuldu ve proje dosyalarına eklendi. (29.11.2026)
 ---
 
 ## 👥 Grup Üyeleri
