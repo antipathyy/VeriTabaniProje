@@ -4,17 +4,22 @@ CREATE TABLE oda_tipi (
     kapasite    INT NOT NULL,
     aciklama    VARCHAR(255),
     temel_fiyat DECIMAL(10,2) NOT NULL
+
+    CHECK (kapasite > 0),
+    CHECK (temel_fiyat > 0)
     );
 
 CREATE TABLE oda (
     id          BIGINT AUTO_INCREMENT PRIMARY KEY,
     oda_no      VARCHAR(10) NOT NULL UNIQUE,
     kat         INT NOT NULL,
-    aciklama    VARCHAR(255),
-    temel_fiyat DECIMAL (10, 2) NOT NULL,
+    oda_tipi_id BIGINT NOT NULL,
+    durum       VARCHAR(20) NOT NULL DEFAULT 'BOS',
 
-    FOREIGN KEY (oda_tipi_id) REFERENCES oda_tipi(id) ON DELETE RESTRICT
-    );
+    FOREIGN KEY (oda_tipi_id) REFERENCES oda_tipi(id) ON DELETE RESTRICT,
+
+    CHECK (durum IN ('BOS', 'DOLU', 'TEMIZLENIYOR', 'BAKIMDA'))
+);
 
 CREATE TABLE sezon_fiyati (
     id              BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -55,17 +60,32 @@ CREATE TABLE kullanici (
     sifre           VARCHAR(255) NOT NULL,
     rol             VARCHAR(20) NOT NULL,
     misafir_id      BIGINT UNIQUE,
-    personel_id     BIGINT UNIQUE),
+    personel_id     BIGINT UNIQUE,
 
     FOREIGN KEY (misafir_id) REFERENCES misafir(id),
     FOREIGN KEY (personel_id) REFERENCES personel(id),
 
-    CHECK (rol IN ('MISAFIR', 'PERSONEL' 'YONETICI'))
+    CHECK (rol IN ('MISAFIR', 'PERSONEL', 'YONETICI'))
     );
+
+CREATE TABLE islem_log (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    kullanici_id BIGINT,
+    tablo_adi VARCHAR(50) NOT NULL,
+    kayit_id BIGINT NOT NULL,
+    islem_turu VARCHAR(20) NOT NULL,
+    islem_tarihi DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    eski_deger TEXT,
+    yeni_deger TEXT,
+
+    FOREIGN KEY (kullanici_id) REFERENCES kullanici(id) ON DELETE SET NULL,
+
+    CHECK (islem_turu IN ('EKLEME', 'GUNCELLEME', 'SILME'))
+);
 
 CREATE TABLE ek_hizmet (
     id           BIGINT AUTO_INCREMENT PRIMARY KEY,
-    hizmet_adi   VARCHAR(100) NOT NULL,
+    hizmet_adi   VARCHAR(100) NOT NULL UNIQUE,
     birim_fiyat  DECIMAL(10,2) NOT NULL,
 
     CHECK (birim_fiyat >= 0)
@@ -104,7 +124,7 @@ CREATE TABLE konaklama (
 
     CHECK (yetiskin_sayisi > 0),
     CHECK (cocuk_sayisi >= 0),
-    CHECK (gercek_giris_saati IS NULL OR gercek_giris_saati > gercek_cikis_saati)
+    CHECK (gercek_cikis_saati IS NULL OR gercek_cikis_saati > gercek_giris_saati)
 );
 
 CREATE TABLE konaklama_hizmet (
@@ -145,7 +165,11 @@ CREATE TABLE fatura (
     kesim_tarihi   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     kdv_orani      DECIMAL(5,2) NOT NULL DEFAULT 10.00,
     genel_toplam   DECIMAL(10,2) NOT NULL,
-    FOREIGN KEY (konaklama_id) REFERENCES konaklama(id) ON DELETE RESTRICT
+
+    FOREIGN KEY (konaklama_id) REFERENCES konaklama(id) ON DELETE RESTRICT,
+
+    CHECK (kdv_orani >= 0),
+    CHECK (genel_toplam >= 0)
 );
 
 CREATE TABLE temizlik_kaydi (
