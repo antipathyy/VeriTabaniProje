@@ -1,42 +1,92 @@
+CREATE TABLE oda_tipi (
+    id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tip_adi     VARCHAR(50) NOT NULL UNIQUE,
+    kapasite    INT NOT NULL,
+    aciklama    VARCHAR(255),
+    temel_fiyat DECIMAL(10,2) NOT NULL
+    );
+
 CREATE TABLE oda (
-    id        BIGINT AUTO_INCREMENT PRIMARY KEY,
-    oda_no    VARCHAR(10) NOT NULL UNIQUE,
-    tip       VARCHAR(50) NOT NULL,
-    kapasite  INT NOT NULL,
-    fiyat     DECIMAL(10,2) NOT NULL
+    id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+    oda_no      VARCHAR(10) NOT NULL UNIQUE,
+    kat         INT NOT NULL,
+    aciklama    VARCHAR(255),
+    temel_fiyat DECIMAL (10, 2) NOT NULL,
+
+    FOREIGN KEY (oda_tipi_id) REFERENCES oda_tipi(id) ON DELETE RESTRICT
+    );
+
+CREATE TABLE sezon_fiyati (
+    id              BIGINT AUTO_INCREMENT PRIMARY KEY,
+    oda_tipi_id     BIGINT NOT NULL,
+    baslangic       DATE NOT NULL,
+    bitis           DATE NOT NULL,
+    gecelik_fiyat   DECIMAL (10, 2) NOT NULL,
+
+    FOREIGN KEY (oda_tipi_id) REFERENCES oda_tipi(id) ON DELETE RESTRICT,
+    CHECK (baslangic < bitis),
+    CHECK (gecelik_fiyat > 0)
 );
 
-CREATE TABLE musteri (
+CREATE TABLE misafir (
     id       BIGINT AUTO_INCREMENT PRIMARY KEY,
     ad       VARCHAR(80) NOT NULL,
     soyad    VARCHAR(80) NOT NULL,
+    tc_pasaport_no VARCHAR(20) NOT NULL UNIQUE,
     eposta   VARCHAR(150) UNIQUE,
-    telefon  VARCHAR(20)
+    telefon  VARCHAR(20),
+    dogum_tarihi DATE NOT NULL
 );
 
 CREATE TABLE personel (
-    id       BIGINT AUTO_INCREMENT PRIMARY KEY,
-    ad       VARCHAR(80) NOT NULL,
-    soyad    VARCHAR(80) NOT NULL,
-    gorev    VARCHAR(50) NOT NULL,
-    telefon  VARCHAR(20)
+    id                  BIGINT AUTO_INCREMENT PRIMARY KEY,
+    ad                  VARCHAR(80) NOT NULL,
+    soyad               VARCHAR(80) NOT NULL,
+    gorev               VARCHAR(50) NOT NULL,
+    telefon             VARCHAR(20),
+    ise_giris_tarihi    DATE NOT NULL,
+
+    CHECK (gorev IN('RESEPSIYON', 'KAT_GOREVLISI', 'YONETICI'))
 );
+
+CREATE TABLE kullanici (
+    id              BIGINT AUTO_INCREMENT PRIMARY KEY,
+    kullanici_adi   VARCHAR(50) NOT NULL UNIQUE,
+    sifre           VARCHAR(255) NOT NULL,
+    rol             VARCHAR(20) NOT NULL,
+    misafir_id      BIGINT UNIQUE,
+    personel_id     BIGINT UNIQUE),
+
+    FOREIGN KEY (misafir_id) REFERENCES misafir(id),
+    FOREIGN KEY (personel_id) REFERENCES personel(id),
+
+    CHECK (rol IN ('MISAFIR', 'PERSONEL' 'YONETICI'))
+    );
 
 CREATE TABLE ek_hizmet (
     id           BIGINT AUTO_INCREMENT PRIMARY KEY,
     hizmet_adi   VARCHAR(100) NOT NULL,
-    birim_fiyat  DECIMAL(10,2) NOT NULL
+    birim_fiyat  DECIMAL(10,2) NOT NULL,
+
+    CHECK (birim_fiyat >= 0)
 );
 
 CREATE TABLE rezervasyon (
     id            BIGINT AUTO_INCREMENT PRIMARY KEY,
-    musteri_id    BIGINT NOT NULL,
+    misafir_id    BIGINT NOT NULL,
     oda_id        BIGINT NOT NULL,
     giris_tarihi  DATE NOT NULL,
     cikis_tarihi  DATE NOT NULL,
+    kisi_sayisi   INT NOT NULL,
     durum         VARCHAR(20) NOT NULL DEFAULT 'BEKLEMEDE',
-    FOREIGN KEY (musteri_id) REFERENCES musteri(id) ON DELETE RESTRICT,
-    FOREIGN KEY (oda_id) REFERENCES oda(id) ON DELETE RESTRICT
+    olusturma_tarihi DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (misafir_id) REFERENCES misafir(id),
+    FOREIGN KEY (oda_id) REFERENCES oda(id),
+
+    CHECK (giris_tarihi < cikis_tarihi),
+    CHECK (kisi_sayisi > 0),
+    CHECK (durum IN ('BEKLEMEDE', 'ONAYLI', 'IPTAL', 'TAMAMLANDI'))
 );
 
 CREATE TABLE konaklama (
@@ -48,8 +98,13 @@ CREATE TABLE konaklama (
     yetiskin_sayisi     INT NOT NULL DEFAULT 1,
     cocuk_sayisi        INT NOT NULL DEFAULT 0,
     notlar              VARCHAR(255),
+
     FOREIGN KEY (rezervasyon_id) REFERENCES rezervasyon(id) ON DELETE RESTRICT,
-    FOREIGN KEY (personel_id) REFERENCES personel(id) ON DELETE RESTRICT
+    FOREIGN KEY (personel_id) REFERENCES personel(id) ON DELETE RESTRICT,
+
+    CHECK (yetiskin_sayisi > 0),
+    CHECK (cocuk_sayisi >= 0),
+    CHECK (gercek_giris_saati IS NULL OR gercek_giris_saati > gercek_cikis_saati)
 );
 
 CREATE TABLE konaklama_hizmet (
@@ -59,18 +114,28 @@ CREATE TABLE konaklama_hizmet (
     adet           INT NOT NULL DEFAULT 1,
     toplam_tutar   DECIMAL(10,2) NOT NULL,
     islem_tarihi   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (konaklama_id) REFERENCES konaklama(id) ON DELETE CASCADE,
-    FOREIGN KEY (ek_hizmet_id) REFERENCES ek_hizmet(id) ON DELETE RESTRICT
+
+
+    FOREIGN KEY (konaklama_id) REFERENCES konaklama(id) ON DELETE RESTRICT,
+    FOREIGN KEY (ek_hizmet_id) REFERENCES ek_hizmet(id) ON DELETE RESTRICT,
+
+    CHECK (adet > 0),
+    CHECK (toplam_tutar >= 0)
 );
 
 CREATE TABLE odeme (
     id              BIGINT AUTO_INCREMENT PRIMARY KEY,
-    rezervasyon_id  BIGINT NOT NULL,
+    konaklama_id  BIGINT NOT NULL,
     tutar           DECIMAL(10,2) NOT NULL,
     odeme_turu      VARCHAR(30) NOT NULL,
     odeme_tarihi    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     durum           VARCHAR(20) NOT NULL DEFAULT 'TAMAMLANDI',
-    FOREIGN KEY (rezervasyon_id) REFERENCES rezervasyon(id) ON DELETE RESTRICT
+
+    FOREIGN KEY (konaklama_id) REFERENCES konaklama(id) ON DELETE RESTRICT,
+
+    CHECK (tutar > 0),
+    CHECK (odeme_turu IN ('NAKIT', 'KART')),
+    CHECK (durum IN ('TAMAMLANDI', 'BEKLEMEDE', 'IADE'))
 );
 
 CREATE TABLE fatura (
@@ -81,4 +146,17 @@ CREATE TABLE fatura (
     kdv_orani      DECIMAL(5,2) NOT NULL DEFAULT 10.00,
     genel_toplam   DECIMAL(10,2) NOT NULL,
     FOREIGN KEY (konaklama_id) REFERENCES konaklama(id) ON DELETE RESTRICT
+);
+
+CREATE TABLE temizlik_kaydi (
+    id              BIGINT AUTO_INCREMENT PRIMARY KEY,
+    oda_id          BIGINT NOT NULL,
+    personel_id     BIGINT NOT NULL,
+    tarih           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    durum           VARCHAR(20) NOT NULL DEFAULT 'TAMAMLANDI',
+
+    FOREIGN KEY (oda_id) REFERENCES oda(id) ON DELETE RESTRICT,
+    FOREIGN KEY (personel_id) REFERENCES personel(id) ON DELETE RESTRICT,
+
+    CHECK (durum IN ('BEKLIYOR', 'TEMIZLENIYOR', 'TAMAMLANDI'))
 );
