@@ -184,3 +184,26 @@ CREATE TABLE temizlik_kaydi (
 
     CHECK (durum IN ('BEKLIYOR', 'TEMIZLENIYOR', 'TAMAMLANDI'))
 );
+
+DELIMITER //
+CREATE TRIGGER rezarvasyon_cakisma_kontrol
+BEFORE INSERT ON rezervasyon FOR EACH ROW
+BEGIN
+    DECLARE cakisma_sayisi INT;
+
+    SELECT COUNT(*) INTO cakisma_sayisi FROM rezervasyon WHERE oda_id = NEW.oda_id AND durum <> 'IPTAL' AND NEW.giris_tarihi < cikis_tarihi AND NEW.cikis_tarihi > giris_tarihi;
+
+    IF cakisma_sayisi > 0 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Bu oda belirtilen tarihler arasında zaten rezerve edilmiş.';
+    END IF;
+END //
+DELIMITER ;
+
+
+
+DELIMITER //
+CREATE TRIGGER oda_durum_kontrol
+AFTER INSERT ON konaklama FOR EACH ROW
+BEGIN
+    UPDATE oda SET durum = 'DOLU' WHERE id = (SELECT oda_id FROM rezervasyon WHERE id = NEW.rezervasyon_id);
+END //
+DELIMITER ;
