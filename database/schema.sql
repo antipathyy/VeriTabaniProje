@@ -185,6 +185,15 @@ CREATE TABLE temizlik_kaydi (
     CHECK (durum IN ('BEKLIYOR', 'TEMIZLENIYOR', 'TAMAMLANDI'))
 );
 
+CREATE INDEX idx_rezervasyon_oda_tarih ON rezervasyon (oda_id, giris_tarihi, cikis_tarihi);
+CREATE INDEX idx_rezervasyon_giris ON rezervasyon (giris_tarihi);
+CREATE INDEX idx_rezervasyon_cikis ON rezervasyon (cikis_tarihi);
+CREATE INDEX idx_sezon_fiyati_tip_tarih ON sezon_fiyati (oda_tipi_id, baslangic, bitis);
+CREATE INDEX idx_odeme_tarih ON odeme (odeme_tarihi);
+CREATE INDEX idx_temizlik_oda_tarih ON temizlik_kaydi (oda_id, tarih);
+
+
+
 DELIMITER //
 CREATE TRIGGER rezervasyon_cakisma_kontrol
 BEFORE INSERT ON rezervasyon FOR EACH ROW
@@ -342,6 +351,33 @@ BEGIN
             JSON_OBJECT('konaklama_id', OLD.konaklama_id, 'tutar', OLD.tutar, 'odeme_turu', OLD.odeme_turu, 'odeme_tarihi', OLD.odeme_tarihi, 'durum', OLD.durum));
 END //
 DELIMITER ;
+
+
+
+CREATE VIEW bugun_giris_cikis AS
+SELECT 'GIRIS' AS hareket, r.id AS rezervasyon_id, k.id AS konaklama_id, m.ad, m.soyad, m.telefon, o.oda_no, ot.tip_adi, r.giris_tarihi, r.cikis_tarihi, r.kisi_sayisi, r.durum, k.gercek_giris_saati, k.gercek_cikis_saati
+FROM rezervasyon r
+JOIN misafir m ON m.id = r.misafir_id
+JOIN oda o ON o.id = r.oda_id
+JOIN oda_tipi ot ON ot.id = o.oda_tipi_id
+LEFT JOIN konaklama k ON k.rezervasyon_id = r.id
+WHERE r.giris_tarihi = CURDATE() AND r.durum <> 'IPTAL'
+UNION ALL
+SELECT 'CIKIS' AS hareket, r.id AS rezervasyon_id, k.id AS konaklama_id, m.ad, m.soyad, m.telefon, o.oda_no, ot.tip_adi, r.giris_tarihi, r.cikis_tarihi, r.kisi_sayisi, r.durum, k.gercek_giris_saati, k.gercek_cikis_saati
+FROM rezervasyon r
+JOIN misafir m ON m.id = r.misafir_id
+JOIN oda o ON o.id = r.oda_id
+JOIN oda_tipi ot ON ot.id = o.oda_tipi_id
+LEFT JOIN konaklama k ON k.rezervasyon_id = r.id
+WHERE r.cikis_tarihi = CURDATE() AND r.durum <> 'IPTAL';
+
+
+
+CREATE VIEW oda_durum_ozeti AS
+SELECT o.id AS oda_id, o.oda_no, o.kat, ot.tip_adi, o.durum, t.son_temizlik_tarihi
+FROM oda o
+JOIN oda_tipi ot ON ot.id = o.oda_tipi_id
+LEFT JOIN (SELECT oda_id, MAX(tarih) AS son_temizlik_tarihi FROM temizlik_kaydi WHERE durum = 'TAMAMLANDI' GROUP BY oda_id) t ON t.oda_id = o.id;
 
 
 
