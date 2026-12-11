@@ -345,3 +345,162 @@ DELIMITER ;
 
 
 
+DELIMITER //
+CREATE FUNCTION oda_ucreti_hesapla(p_oda_tipi_id BIGINT, p_giris DATE, p_cikis DATE)
+RETURNS DECIMAL(12,2)
+READS SQL DATA
+BEGIN
+    DECLARE v_tarih DATE DEFAULT p_giris;
+    DECLARE v_gecelik DECIMAL(10,2);
+    DECLARE v_toplam DECIMAL(12,2) DEFAULT 0;
+
+    WHILE v_tarih < p_cikis DO
+        SELECT COALESCE(
+            (SELECT gecelik_fiyat FROM sezon_fiyati WHERE oda_tipi_id = p_oda_tipi_id AND v_tarih BETWEEN baslangic AND bitis ORDER BY baslangic DESC LIMIT 1),
+            (SELECT temel_fiyat FROM oda_tipi WHERE id = p_oda_tipi_id)
+        ) INTO v_gecelik;
+
+        SET v_toplam = v_toplam + v_gecelik;
+        SET v_tarih = DATE_ADD(v_tarih, INTERVAL 1 DAY);
+    END WHILE;
+
+    RETURN v_toplam;
+END //
+DELIMITER ;
+
+
+
+DELIMITER //
+CREATE PROCEDURE bos_oda_listele(IN p_giris DATE, IN p_cikis DATE, IN p_oda_tipi_id BIGINT)
+BEGIN
+    IF p_giris >= p_cikis THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Giriş tarihi çıkış tarihinden önce olmalıdır.';
+    END IF;
+
+    SELECT o.id AS oda_id, o.oda_no, o.kat, ot.tip_adi, ot.kapasite, o.durum, oda_ucreti_hesapla(ot.id, p_giris, p_cikis) AS toplam_ucret
+    FROM oda o
+    JOIN oda_tipi ot ON ot.id = o.oda_tipi_id
+    WHERE (p_oda_tipi_id IS NULL OR o.oda_tipi_id = p_oda_tipi_id)
+      AND o.durum <> 'BAKIMDA'
+      AND NOT EXISTS (SELECT 1 FROM rezervasyon r WHERE r.oda_id = o.id AND r.durum <> 'IPTAL' AND p_giris < r.cikis_tarihi AND p_cikis > r.giris_tarihi)
+    ORDER BY o.oda_no;
+END //
+DELIMITER ;
+
+
+
+DELIMITER //
+CREATE PROCEDURE konaklama_tutar_hesapla(IN p_konaklama_id BIGINT, OUT p_oda_tutari DECIMAL(12,2), OUT p_hizmet_tutari DECIMAL(12,2), OUT p_toplam_tutar DECIMAL(12,2))
+BEGIN
+    DECLARE v_oda_tipi_id BIGINT;
+    DECLARE v_giris DATE;
+    DECLARE v_cikis DATE;
+
+    SELECT o.oda_tipi_id, r.giris_tarihi, r.cikis_tarihi INTO v_oda_tipi_id, v_giris, v_cikis
+    FROM konaklama k
+    JOIN rezervasyon r ON r.id = k.rezervasyon_id
+    JOIN oda o ON o.id = r.oda_id
+    WHERE k.id = p_konaklama_id;
+
+    IF v_oda_tipi_id IS NULL THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Konaklama bulunamadı.';
+    END IF;
+
+    SET p_oda_tutari = oda_ucreti_hesapla(v_oda_tipi_id, v_giris, v_cikis);
+
+    SELECT COALESCE(SUM(toplam_tutar), 0) INTO p_hizmet_tutari FROM konaklama_hizmet WHERE konaklama_id = p_konaklama_id;
+
+    SET p_toplam_tutar = p_oda_tutari + p_hizmet_tutari;
+END //
+DELIMITER ;
+
+
+
+DELIMITER //
+CREATE PROCEDURE aylik_doluluk_raporu(IN p_yil INT, IN p_ay INT)
+BEGIN
+    DECLARE v_ay_basi DATE;
+    DECLARE v_ay_sonu DATE;
+    DECLARE v_gun_sayisi INT;
+
+    IF p_ay NOT BETWEEN 1 AND 12 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Ay değeri 1 ile 12 arasında olmalıdır.';
+    END IF;
+
+    SET v_ay_basi = MAKEDATE(p_yil, 1) + INTERVAL (p_ay - 1) MONTH;
+    SET v_ay_sonu = v_ay_basi + INTERVAL 1 MONTH;
+    SET v_gun_sayisi = DATEDIFF(v_ay_sonu, v_ay_basi);
+
+    WITH tip_ozet AS (
+        SELECT ot.tip_adi,
+               COALESCE(od.oda_sayisi, 0) AS oda_sayisi,
+               COALESCE(g.satilan_gece, 0) AS satilan_gece,
+               COALESCE(gl.gelir, 0) AS gelir
+        FROM oda_tipi ot
+        LEFT JOIN (SELECT oda_tipi_id, COUNT(*) AS oda_sayisi FROM oda GROUP BY oda_tipi_id) od ON od.oda_tipi_id = ot.id
+        LEFT JOIN (SELECT o.oda_tipi_id, SUM(DATEDIFF(LEAST(r.cikis_tarihi, v_ay_sonu), GREATEST(r.giris_tarihi, v_ay_basi))) AS satilan_gece
+                   FROM rezervasyon r
+                   JOIN oda o ON o.id = r.oda_id
+                   WHERE r.durum IN ('ONAYLI', 'TAMAMLANDI') AND r.giris_tarihi < v_ay_sonu AND r.cikis_tarihi > v_ay_basi
+                   GROUP BY o.oda_tipi_id) g ON g.oda_tipi_id = ot.id
+        LEFT JOIN (SELECT o.oda_tipi_id, SUM(op.tutar) AS gelir
+                   FROM odeme op
+                   JOIN konaklama k ON k.id = op.konaklama_id
+                   JOIN rezervasyon r ON r.id = k.rezervasyon_id
+                   JOIN oda o ON o.id = r.oda_id
+                   WHERE op.durum = 'TAMAMLANDI' AND op.odeme_tarihi >= v_ay_basi AND op.odeme_tarihi < v_ay_sonu
+                   GROUP BY o.oda_tipi_id) gl ON gl.oda_tipi_id = ot.id
+    )
+    SELECT tip_adi, oda_sayisi, satilan_gece, ROUND(satilan_gece * 100 / NULLIF(oda_sayisi * v_gun_sayisi, 0), 2) AS doluluk_orani, gelir
+    FROM tip_ozet
+    UNION ALL
+    SELECT 'TOPLAM', SUM(oda_sayisi), SUM(satilan_gece), ROUND(SUM(satilan_gece) * 100 / NULLIF(SUM(oda_sayisi) * v_gun_sayisi, 0), 2), SUM(gelir)
+    FROM tip_ozet;
+END //
+DELIMITER ;
+
+
+
+DELIMITER //
+CREATE PROCEDURE check_out_yap(IN p_konaklama_id BIGINT, IN p_odeme_turu VARCHAR(30))
+BEGIN
+    DECLARE v_rezervasyon_id BIGINT;
+    DECLARE v_cikis_saati DATETIME;
+    DECLARE v_oda_tutari DECIMAL(12,2);
+    DECLARE v_hizmet_tutari DECIMAL(12,2);
+    DECLARE v_toplam_tutar DECIMAL(12,2);
+    DECLARE v_odenen DECIMAL(12,2);
+    DECLARE v_kalan DECIMAL(12,2);
+
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    START TRANSACTION;
+
+    SELECT rezervasyon_id, gercek_cikis_saati INTO v_rezervasyon_id, v_cikis_saati FROM konaklama WHERE id = p_konaklama_id FOR UPDATE;
+
+    IF v_rezervasyon_id IS NULL THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Konaklama bulunamadı.';
+    END IF;
+
+    IF v_cikis_saati IS NOT NULL THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Bu konaklama için çıkış işlemi zaten yapılmış.';
+    END IF;
+
+    CALL konaklama_tutar_hesapla(p_konaklama_id, v_oda_tutari, v_hizmet_tutari, v_toplam_tutar);
+
+    SELECT COALESCE(SUM(tutar), 0) INTO v_odenen FROM odeme WHERE konaklama_id = p_konaklama_id AND durum = 'TAMAMLANDI';
+
+    SET v_kalan = v_toplam_tutar - v_odenen;
+
+    UPDATE konaklama SET gercek_cikis_saati = NOW() WHERE id = p_konaklama_id;
+
+    IF v_kalan > 0 THEN
+        INSERT INTO odeme (konaklama_id, tutar, odeme_turu) VALUES (p_konaklama_id, v_kalan, p_odeme_turu);
+    END IF;
+
+    UPDATE rezervasyon SET durum = 'TAMAMLANDI' WHERE id = v_rezervasyon_id;
+
+    COMMIT;
+
+    SELECT p_konaklama_id AS konaklama_id, v_oda_tutari AS oda_tutari, v_hizmet_tutari AS hizmet_tutari, v_toplam_tutar AS toplam_tutar, v_odenen AS onceden_odenen, GREATEST(v_kalan, 0) AS alinan_odeme;
+END //
+DELIMITER ;
