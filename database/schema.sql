@@ -3,7 +3,7 @@ CREATE TABLE oda_tipi (
     tip_adi     VARCHAR(50) NOT NULL UNIQUE,
     kapasite    INT NOT NULL,
     aciklama    VARCHAR(255),
-    temel_fiyat DECIMAL(10,2) NOT NULL
+    temel_fiyat DECIMAL(10,2) NOT NULL,
 
     CHECK (kapasite > 0),
     CHECK (temel_fiyat > 0)
@@ -65,7 +65,7 @@ CREATE TABLE kullanici (
     FOREIGN KEY (misafir_id) REFERENCES misafir(id),
     FOREIGN KEY (personel_id) REFERENCES personel(id),
 
-    CHECK (rol IN ('MISAFIR', 'PERSONEL', 'YONETICI'))
+    CHECK (rol IN ('MISAFIR', 'RESEPSIYON', 'YONETICI'))
     );
 
 CREATE TABLE islem_log (
@@ -186,14 +186,29 @@ CREATE TABLE temizlik_kaydi (
 );
 
 DELIMITER //
-CREATE TRIGGER rezarvasyon_cakisma_kontrol
+CREATE TRIGGER rezervasyon_cakisma_kontrol
 BEFORE INSERT ON rezervasyon FOR EACH ROW
 BEGIN
     DECLARE cakisma_sayisi INT;
 
     SELECT COUNT(*) INTO cakisma_sayisi FROM rezervasyon WHERE oda_id = NEW.oda_id AND durum <> 'IPTAL' AND NEW.giris_tarihi < cikis_tarihi AND NEW.cikis_tarihi > giris_tarihi;
 
-    IF cakisma_sayisi > 0 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Bu oda belirtilen tarihler arasında zaten rezerve edilmiş.';
+    IF NEW.durum <> 'IPTAL' AND cakisma_sayisi > 0 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Bu oda belirtilen tarihler arasında zaten rezerve edilmiş.';
+    END IF;
+END //
+DELIMITER ;
+
+
+
+DELIMITER //
+CREATE TRIGGER rezervasyon_cakisma_kontrol_guncelleme
+BEFORE UPDATE ON rezervasyon FOR EACH ROW
+BEGIN
+    DECLARE cakisma_sayisi INT;
+
+    SELECT COUNT(*) INTO cakisma_sayisi FROM rezervasyon WHERE id <> NEW.id AND oda_id = NEW.oda_id AND durum <> 'IPTAL' AND NEW.giris_tarihi < cikis_tarihi AND NEW.cikis_tarihi > giris_tarihi;
+
+    IF NEW.durum <> 'IPTAL' AND cakisma_sayisi > 0 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Bu oda belirtilen tarihler arasında zaten rezerve edilmiş.';
     END IF;
 END //
 DELIMITER ;
@@ -207,3 +222,52 @@ BEGIN
     UPDATE oda SET durum = 'DOLU' WHERE id = (SELECT oda_id FROM rezervasyon WHERE id = NEW.rezervasyon_id);
 END //
 DELIMITER ;
+
+
+
+DELIMITER //
+CREATE TRIGGER oda_durum_cikis_kontrol
+AFTER UPDATE ON konaklama FOR EACH ROW
+BEGIN
+    IF OLD.gercek_cikis_saati IS NULL AND NEW.gercek_cikis_saati IS NOT NULL THEN
+        UPDATE oda SET durum = 'TEMIZLENIYOR' WHERE id = (SELECT oda_id FROM rezervasyon WHERE id = NEW.rezervasyon_id);
+    END IF;
+END //
+DELIMITER ;
+
+
+
+DELIMITER //
+CREATE TRIGGER oda_temizlik_kontrol
+AFTER INSERT ON temizlik_kaydi FOR EACH ROW
+BEGIN
+    IF NEW.durum = 'TAMAMLANDI' THEN
+        UPDATE oda SET durum = 'BOS' WHERE id = NEW.oda_id AND durum = 'TEMIZLENIYOR';
+    END IF;
+END //
+DELIMITER ;
+
+
+
+DELIMITER //
+CREATE TRIGGER konaklama_hizmet_tutar_kontrol
+BEFORE INSERT ON konaklama_hizmet FOR EACH ROW
+BEGIN
+    SET NEW.toplam_tutar = NEW.adet * (SELECT birim_fiyat FROM ek_hizmet WHERE id = NEW.ek_hizmet_id);
+END //
+DELIMITER ;
+
+
+
+DELIMITER //
+CREATE TRIGGER konaklama_hizmet_tutar_guncelleme
+BEFORE UPDATE ON konaklama_hizmet FOR EACH ROW
+BEGIN
+    IF NEW.adet <> OLD.adet OR NEW.ek_hizmet_id <> OLD.ek_hizmet_id THEN
+        SET NEW.toplam_tutar = NEW.adet * (SELECT birim_fiyat FROM ek_hizmet WHERE id = NEW.ek_hizmet_id);
+    END IF;
+END //
+DELIMITER ;
+
+
+
