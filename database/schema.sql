@@ -271,3 +271,77 @@ DELIMITER ;
 
 
 
+DELIMITER //
+CREATE TRIGGER rezervasyon_log_ekleme
+AFTER INSERT ON rezervasyon FOR EACH ROW
+BEGIN
+    INSERT INTO islem_log (kullanici_id, tablo_adi, kayit_id, islem_turu, yeni_deger)
+    VALUES (@aktif_kullanici_id, 'rezervasyon', NEW.id, 'EKLEME',
+            JSON_OBJECT('misafir_id', NEW.misafir_id, 'oda_id', NEW.oda_id, 'giris_tarihi', NEW.giris_tarihi, 'cikis_tarihi', NEW.cikis_tarihi, 'kisi_sayisi', NEW.kisi_sayisi, 'durum', NEW.durum));
+END //
+DELIMITER ;
+
+
+
+DELIMITER //
+CREATE TRIGGER rezervasyon_log_guncelleme
+AFTER UPDATE ON rezervasyon FOR EACH ROW
+BEGIN
+    INSERT INTO islem_log (kullanici_id, tablo_adi, kayit_id, islem_turu, eski_deger, yeni_deger)
+    VALUES (@aktif_kullanici_id, 'rezervasyon', NEW.id, 'GUNCELLEME',
+            JSON_OBJECT('misafir_id', OLD.misafir_id, 'oda_id', OLD.oda_id, 'giris_tarihi', OLD.giris_tarihi, 'cikis_tarihi', OLD.cikis_tarihi, 'kisi_sayisi', OLD.kisi_sayisi, 'durum', OLD.durum),
+            JSON_OBJECT('misafir_id', NEW.misafir_id, 'oda_id', NEW.oda_id, 'giris_tarihi', NEW.giris_tarihi, 'cikis_tarihi', NEW.cikis_tarihi, 'kisi_sayisi', NEW.kisi_sayisi, 'durum', NEW.durum));
+END //
+DELIMITER ;
+
+
+
+DELIMITER //
+CREATE TRIGGER rezervasyon_log_silme
+AFTER DELETE ON rezervasyon FOR EACH ROW
+BEGIN
+    INSERT INTO islem_log (kullanici_id, tablo_adi, kayit_id, islem_turu, eski_deger)
+    VALUES (@aktif_kullanici_id, 'rezervasyon', OLD.id, 'SILME',
+            JSON_OBJECT('misafir_id', OLD.misafir_id, 'oda_id', OLD.oda_id, 'giris_tarihi', OLD.giris_tarihi, 'cikis_tarihi', OLD.cikis_tarihi, 'kisi_sayisi', OLD.kisi_sayisi, 'durum', OLD.durum));
+END //
+DELIMITER ;
+
+
+
+DELIMITER //
+CREATE TRIGGER odeme_log_ekleme
+AFTER INSERT ON odeme FOR EACH ROW
+BEGIN
+    INSERT INTO islem_log (kullanici_id, tablo_adi, kayit_id, islem_turu, yeni_deger)
+    VALUES (@aktif_kullanici_id, 'odeme', NEW.id, 'EKLEME',
+            JSON_OBJECT('konaklama_id', NEW.konaklama_id, 'tutar', NEW.tutar, 'odeme_turu', NEW.odeme_turu, 'odeme_tarihi', NEW.odeme_tarihi, 'durum', NEW.durum));
+END //
+DELIMITER ;
+
+
+
+DELIMITER //
+CREATE TRIGGER odeme_log_guncelleme
+AFTER UPDATE ON odeme FOR EACH ROW
+BEGIN
+    INSERT INTO islem_log (kullanici_id, tablo_adi, kayit_id, islem_turu, eski_deger, yeni_deger)
+    VALUES (@aktif_kullanici_id, 'odeme', NEW.id, 'GUNCELLEME',
+            JSON_OBJECT('konaklama_id', OLD.konaklama_id, 'tutar', OLD.tutar, 'odeme_turu', OLD.odeme_turu, 'odeme_tarihi', OLD.odeme_tarihi, 'durum', OLD.durum),
+            JSON_OBJECT('konaklama_id', NEW.konaklama_id, 'tutar', NEW.tutar, 'odeme_turu', NEW.odeme_turu, 'odeme_tarihi', NEW.odeme_tarihi, 'durum', NEW.durum));
+END //
+DELIMITER ;
+
+
+
+DELIMITER //
+CREATE TRIGGER odeme_log_silme
+AFTER DELETE ON odeme FOR EACH ROW
+BEGIN
+    INSERT INTO islem_log (kullanici_id, tablo_adi, kayit_id, islem_turu, eski_deger)
+    VALUES (@aktif_kullanici_id, 'odeme', OLD.id, 'SILME',
+            JSON_OBJECT('konaklama_id', OLD.konaklama_id, 'tutar', OLD.tutar, 'odeme_turu', OLD.odeme_turu, 'odeme_tarihi', OLD.odeme_tarihi, 'durum', OLD.durum));
+END //
+DELIMITER ;
+
+
+
