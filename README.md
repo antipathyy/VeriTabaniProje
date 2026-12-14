@@ -12,10 +12,10 @@ Sistem üzerinden oda bilgileri, misafir kayıtları ve rezervasyon işlemlerini
 
 ## 🛠️ Kullanılan Teknolojiler
 
-- **Veritabanı:** MySQL
-- **Backend:** Java & Spring Boot
-- **API:** Spring Web
-- **Veritabanı İşlemleri:** Spring Data JPA
+- **Veritabanı:** MySQL 8.0
+- **Backend:** Java 21 & Spring Boot 3.5.0
+- **API & Dokümantasyon:** Spring Web, SpringDoc OpenAPI (Swagger UI)
+- **Veritabanı İşlemleri:** Spring Data JPA & JdbcTemplate (Stored Procedure çağrıları)
 - **Güvenlik:** Spring Security
 - **Bağımlılık Yönetimi:** Maven
 
@@ -23,21 +23,26 @@ Sistem üzerinden oda bilgileri, misafir kayıtları ve rezervasyon işlemlerini
 
 ## 🗄️ Veritabanı Tasarımı
 
-Projede otel yönetimi için gerekli temel tablolar oluşturulacaktır.
+Projede otel yönetimi için gerekli temel tablolar oluşturulmuştur.
 
 - `OdaTipi` — Oda türleri ve fiyat bilgileri
 - `Oda` — Oda numarası ve durum bilgileri
+- `SezonFiyati` — Dönemsel oda fiyatlandırma bilgileri
 - `Misafir` — Misafir kayıtları
+- `Personel` & `Kullanici` — Personel ve sistem kullanıcı kayıtları
 - `Rezervasyon` — Rezervasyon bilgileri ve tarihleri
 - `Konaklama` — Giriş ve çıkış işlemleri
+- `EkHizmet` & `KonaklamaHizmet` — Konaklama süresince alınan ek hizmet kayıtları
 - `Odeme` — Ödeme kayıtları
+- `TemizlikKaydi` — Oda temizlik ve bakım kayıtları
 
 
 ### 📐 SQL Dosyaları
 
-Veritabanı yapısı ve diyagramı `database/` klasöründe bulunacaktır.
+Veritabanı yapısı, örnek veriler ve diyagram `database/` klasöründe bulunmaktadır.
 
-- `schema.sql` — Tablo oluşturma komutları (DDL)
+- `schema.sql` — Tablo oluşturma komutları (DDL), trigger'lar ve saklı yordamlar
+- `seed.sql` — Test ve geliştirme ortamı için örnek kayıtlar
 - `schema.png` — Veritabanı ER diyagramı
 
 ![Otel Rezervasyon Sistemi ER Diyagramı](database/schema.png)
@@ -49,8 +54,8 @@ Veritabanı yapısı ve diyagramı `database/` klasöründe bulunacaktır.
 **Gereksinimler:** Java 21, Maven, MySQL
 
 1. Repoyu klonlayın:
-   ```
-   git clone https://github.com/antipathyy/VeriTabaniProje.git
+   ```bash
+   git clone [https://github.com/eneshos1/VeriTabaniProje.git](https://github.com/eneshos1/VeriTabaniProje.git)
    ```
 2. Bilgisayarınızda MySQL'in kurulu ve çalışır durumda olduğundan emin olun.
 3. `src/main/resources/` altında `application-local.properties` adlı bir dosya oluşturun.
@@ -61,6 +66,10 @@ Veritabanı yapısı ve diyagramı `database/` klasöründe bulunacaktır.
    spring.datasource.password=KENDI_SIFRENIZ
    ```
 4. IntelliJ IDEA'da projeyi açın, Maven'ı yenileyin ve `OtelApplication` sınıfını çalıştırın.
+5. Uygulama ayağa kalktıktan sonra REST API uçlarını test etmek için tarayıcıdan Swagger UI arayüzünü açın:
+   ```
+   http://localhost:8080/swagger-ui.html
+   ```
 
 ---
 
@@ -70,10 +79,15 @@ Veritabanı yapısı ve diyagramı `database/` klasöründe bulunacaktır.
 VeriTabaniProje/
 ├── database/
 │   ├── schema.sql
+│   ├── seed.sql
 │   └── schema.png
 ├── odev1/
 ├── src/main/
 │   ├── java/me/otelrezervasyon/
+│   │   ├── controller/
+│   │   ├── entity/
+│   │   ├── repository/
+│   │   ├── service/
 │   │   └── OtelApplication.java
 │   └── resources/
 │       └── application.properties
@@ -86,11 +100,12 @@ VeriTabaniProje/
 ## 📌 Proje Durumu
 
 - [x] Proje iskeleti (Spring Boot + Maven)
-- [x] İlk veritabanı şeması
-- [ ] Entity sınıfları
-- [ ] Repository ve Service katmanı
-- [ ] REST API (Controller)
-- [x] ER diyagramı
+- [x] Veritabanı şeması, trigger'lar ve örnek veriler (`schema.sql`, `seed.sql`)
+- [x] ER diyagramı (`schema.png`)
+- [x] Entity sınıfları (12 tablo için JPA eşleştirmeleri ve `ddl-auto=validate`)
+- [x] Repository katmanı (12 tablo için `JpaRepository` arayüzleri)
+- [x] Oda ve Oda Tipi CRUD servisleri ile `bos_oda_listele` stored procedure REST API uçları
+- [ ] Misafir, Personel, Rezervasyon, Konaklama ve Ödeme servis/controller uçları
 
 ---
 
@@ -101,6 +116,10 @@ VeriTabaniProje/
 - **Dokümantasyon (ER Diyagramı):** 9 tablolu veritabanı mimarisini ve ilişkilerini gösteren `schema.png` diyagramı `database/` dizinine ve `README.md` dosyasına eklendi. (21.11.2026)
 - **Veritabanı (SQL):** Veritabanı şeması yeniden düzenlendi. `OdaTipi`, `SezonFiyati`, `Misafir`, `Kullanici`, `Personel`, `Rezervasyon`, `Konaklama`, `EkHizmet`, `KonaklamaHizmeti`, `Odeme`, `TemizlikKaydi` ve `IslemLog` tabloları oluşturuldu. Foreign Key ilişkileri, veri bütünlüğü kısıtlamaları ve CHECK kontrolleri eklendi. (29.11.2026)
 - **Dokümantasyon (ER Diyagramı):** Güncellenen veritabanı şemasına uygun ER diyagramı oluşturuldu ve proje dosyalarına eklendi. (29.11.2026)
+- **Veritabanı (SQL):** Rezervasyon tarih çakışma kontrolü ve oda durum güncelleme trigger'ları ile örnek verileri içeren `seed.sql` dosyası eklendi. (12.12.2026)
+- **Backend (Entity & Repository):** Güncel veritabanı şemasındaki 12 tablonun tamamı için JPA Entity sınıfları ve `JpaRepository` arayüzleri oluşturuldu; `ddl-auto=validate` şema doğrulaması ve Swagger UI aktif edildi. (14.12.2026)
+- **Backend (Service & Controller):** `OdaTipi` ve `Oda` modülleri için CRUD servisleri ve REST uçları yazıldı; `JdbcTemplate` ile `bos_oda_listele` saklı yordamını çağıran `/api/odalar/bos` endpoint'i eklendi. (14.12.2026)
+
 ---
 
 ## 👥 Grup Üyeleri
