@@ -55,7 +55,7 @@ Veritabanı yapısı, örnek veriler ve diyagram `database/` klasöründe bulunm
 
 1. Repoyu klonlayın:
    ```bash
-   git clone [https://github.com/eneshos1/VeriTabaniProje.git](https://github.com/eneshos1/VeriTabaniProje.git)
+   git clone https://github.com/antipathyy/VeriTabaniProje.git
    ```
 2. Bilgisayarınızda MySQL'in kurulu ve çalışır durumda olduğundan emin olun.
 3. `src/main/resources/` altında `application-local.properties` adlı bir dosya oluşturun.
@@ -68,7 +68,7 @@ Veritabanı yapısı, örnek veriler ve diyagram `database/` klasöründe bulunm
 4. IntelliJ IDEA'da projeyi açın, Maven'ı yenileyin ve `OtelApplication` sınıfını çalıştırın.
 5. Uygulama ayağa kalktıktan sonra REST API uçlarını test etmek için tarayıcıdan Swagger UI arayüzünü açın:
    ```
-   http://localhost:8080/swagger-ui.html
+   http://localhost:8080/swagger-ui/index.html
    ```
 
 ---
@@ -105,7 +105,10 @@ VeriTabaniProje/
 - [x] Entity sınıfları (12 tablo için JPA eşleştirmeleri ve `ddl-auto=validate`)
 - [x] Repository katmanı (12 tablo için `JpaRepository` arayüzleri)
 - [x] Oda ve Oda Tipi CRUD servisleri ile `bos_oda_listele` stored procedure REST API uçları
-- [ ] Misafir, Personel, Rezervasyon, Konaklama ve Ödeme servis/controller uçları
+- [x] Misafir, Personel ve Rezervasyon servis/controller uçları
+- [x] Konaklama (check-in / `check_out_yap` prosedürü) ve Ödeme servis/controller uçları
+- [ ] Yardımcı tablo uçları (`EkHizmet`, `SezonFiyati` vb.) ve Global hata yönetimi
+- [ ] Spring Security + JWT kimlik doğrulama ve arayüz entegrasyonu
 
 ---
 
@@ -119,6 +122,8 @@ VeriTabaniProje/
 - **Veritabanı (SQL):** Rezervasyon tarih çakışma kontrolü ve oda durum güncelleme trigger'ları ile örnek verileri içeren `seed.sql` dosyası eklendi. (12.12.2026)
 - **Backend (Entity & Repository):** Güncel veritabanı şemasındaki 12 tablonun tamamı için JPA Entity sınıfları ve `JpaRepository` arayüzleri oluşturuldu; `ddl-auto=validate` şema doğrulaması ve Swagger UI aktif edildi. (14.12.2026)
 - **Backend (Service & Controller):** `OdaTipi` ve `Oda` modülleri için CRUD servisleri ve REST uçları yazıldı; `JdbcTemplate` ile `bos_oda_listele` saklı yordamını çağıran `/api/odalar/bos` endpoint'i eklendi. (14.12.2026)
+- **Backend (Service & Controller):** `Misafir`, `Personel` ve `Rezervasyon` modülleri için servis katmanı ve REST API endpoint'leri oluşturuldu; `@ManyToOne(fetch = FetchType.LAZY)` ilişkileri için güvenli JSON dönüşümü sağlandı. (16.12.2026)
+- **Backend (Service & Controller):** `Konaklama` modülü ve `check_out_yap` transaction prosedürünü çağıran check-in / check-out uçları ile `Odeme` servis ve REST API endpoint'leri eklendi. (17.12.2026)
 
 ---
 
