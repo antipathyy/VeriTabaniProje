@@ -55,7 +55,7 @@ Veritabanı yapısı, örnek veriler ve diyagram `database/` klasöründe bulunm
 
 1. Repoyu klonlayın:
    ```bash
-   git clone https://github.com/antipathyy/VeriTabaniProje.git
+   git clone [https://github.com/antipathyy/VeriTabaniProje.git](https://github.com/antipathyy/VeriTabaniProje.git)
    ```
 2. Bilgisayarınızda MySQL'in kurulu ve çalışır durumda olduğundan emin olun.
 3. `src/main/resources/` altında `application-local.properties` adlı bir dosya oluşturun.
@@ -86,6 +86,7 @@ VeriTabaniProje/
 │   ├── java/me/otelrezervasyon/
 │   │   ├── controller/
 │   │   ├── entity/
+│   │   ├── exception/
 │   │   ├── repository/
 │   │   ├── service/
 │   │   └── OtelApplication.java
@@ -107,7 +108,8 @@ VeriTabaniProje/
 - [x] Oda ve Oda Tipi CRUD servisleri ile `bos_oda_listele` stored procedure REST API uçları
 - [x] Misafir, Personel ve Rezervasyon servis/controller uçları
 - [x] Konaklama (check-in / `check_out_yap` prosedürü) ve Ödeme servis/controller uçları
-- [ ] Yardımcı tablo uçları (`EkHizmet`, `SezonFiyati` vb.) ve Global hata yönetimi
+- [x] Global hata yönetimi (`@RestControllerAdvice` / `GlobalExceptionHandler`)
+- [ ] Yardımcı tablo uçları (`EkHizmet`, `SezonFiyati` vb.)
 - [ ] Spring Security + JWT kimlik doğrulama ve arayüz entegrasyonu
 
 ---
@@ -124,6 +126,7 @@ VeriTabaniProje/
 - **Backend (Service & Controller):** `OdaTipi` ve `Oda` modülleri için CRUD servisleri ve REST uçları yazıldı; `JdbcTemplate` ile `bos_oda_listele` saklı yordamını çağıran `/api/odalar/bos` endpoint'i eklendi. (14.12.2026)
 - **Backend (Service & Controller):** `Misafir`, `Personel` ve `Rezervasyon` modülleri için servis katmanı ve REST API endpoint'leri oluşturuldu; `@ManyToOne(fetch = FetchType.LAZY)` ilişkileri için güvenli JSON dönüşümü sağlandı. (16.12.2026)
 - **Backend (Service & Controller):** `Konaklama` modülü ve `check_out_yap` transaction prosedürünü çağıran check-in / check-out uçları ile `Odeme` servis ve REST API endpoint'leri eklendi. (17.12.2026)
+- **Backend (Exception Handling):** `GlobalExceptionHandler` (`@RestControllerAdvice`) sınıfı eklenerek veritabanı trigger/kısıtlama hataları ve bulunamadı (`404`) yanıtları standart JSON formatına alındı. (17.12.2026)
 
 ---
 
