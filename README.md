@@ -1,12 +1,24 @@
 # 🏨 Otel Rezervasyon ve Konaklama Yönetim Sistemi
 
-Bu proje, Karadeniz Teknik Üniversitesi Veritabanı Yönetim Sistemleri dersi için hazırlanmıştır. Temel amacı; otel odalarını, misafir bilgilerini ve rezervasyonları kolayca yönetmeyi sağlayan bir sistem sunmaktır.
+Bu proje, Karadeniz Teknik Üniversitesi Veritabanı Yönetim Sistemleri dersi için hazırlanmıştır. Temel amacı; otel odalarını, misafir bilgilerini, rezervasyonları, konaklamaları ve ödemeleri kolayca yönetmeyi sağlayan tam kapsamlı bir sistem sunmaktır.
+
+> **Not:** Projede, geliştirme ve sunum ortamında kullanılan tüm misafir, rezervasyon, konaklama, ödeme ve temizlik kayıtları gerçek kişi/kurumlarla ilgisi olmayan tamamen **sentetik (örnek) test verileridir**.
 
 ---
 
 ## 🎯 Proje Hakkında
 
-Sistem üzerinden oda bilgileri, misafir kayıtları ve rezervasyon işlemlerinin yönetilmesi hedeflenmektedir. Projenin backend kısmı Spring Boot ile, veritabanı işlemleri ise MySQL ile gerçekleştirilecektir.
+Sistem üzerinden oda bilgileri, misafir kayıtları, rezervasyonlar, check-in/check-out konaklama süreçleri, ek hizmetler, ödemeler ve temizlik kayıtlarının yönetilmesi sağlanmaktadır. Backend tarafı **Spring Boot** ile, veritabanı işlemleri **MySQL** ile, yönetim arayüzü ise kurumsal koyu temalı **HTML/CSS/JavaScript** ile geliştirilmiştir.
+
+---
+
+## 🖼️ Ekran Görüntüleri
+
+### Giriş Ekranı
+![OtelMS Giriş Ekranı](docs/login.png)
+
+### Yönetim Paneli (Dashboard)
+![OtelMS Dashboard](docs/dashboard.png)
 
 ---
 
@@ -14,9 +26,10 @@ Sistem üzerinden oda bilgileri, misafir kayıtları ve rezervasyon işlemlerini
 
 - **Veritabanı:** MySQL 8.0
 - **Backend:** Java 21 & Spring Boot 3.5.0
+- **Frontend:** HTML5, CSS3, Vanilla JavaScript (Inter font, koyu tema)
 - **API & Dokümantasyon:** Spring Web, SpringDoc OpenAPI (Swagger UI)
-- **Veritabanı İşlemleri:** Spring Data JPA & JdbcTemplate (Stored Procedure çağrıları)
-- **Güvenlik:** Spring Security
+- **Veritabanı İşlemleri:** Spring Data JPA (Hibernate) & JdbcTemplate (Stored Procedure çağrıları)
+- **Güvenlik:** Spring Security & JWT
 - **Bağımlılık Yönetimi:** Maven
 
 ---
@@ -33,16 +46,15 @@ Projede otel yönetimi için gerekli temel tablolar oluşturulmuştur.
 - `Rezervasyon` — Rezervasyon bilgileri ve tarihleri
 - `Konaklama` — Giriş ve çıkış işlemleri
 - `EkHizmet` & `KonaklamaHizmet` — Konaklama süresince alınan ek hizmet kayıtları
-- `Odeme` — Ödeme kayıtları
+- `Odeme` — Ödeme kayıtları (`NAKIT` / `KART`, `TAMAMLANDI` / `BEKLEMEDE` / `IADE`)
 - `TemizlikKaydi` — Oda temizlik ve bakım kayıtları
 
+### 📐 SQL Dosyaları ve Sentetik Veri
 
-### 📐 SQL Dosyaları
+Veritabanı yapısı, sentetik örnek veriler ve diyagram `database/` klasöründe bulunmaktadır.
 
-Veritabanı yapısı, örnek veriler ve diyagram `database/` klasöründe bulunmaktadır.
-
-- `schema.sql` — Tablo oluşturma komutları (DDL), trigger'lar ve saklı yordamlar
-- `seed.sql` — Test ve geliştirme ortamı için örnek kayıtlar
+- `schema.sql` — Tablo oluşturma komutları (DDL), CHECK kısıtlamaları, trigger'lar ve saklı yordamlar
+- `seed.sql` — Test, geliştirme ve sunum ortamı için oluşturulmuş **sentetik veri** kayıtları
 - `schema.png` — Veritabanı ER diyagramı
 
 ![Otel Rezervasyon Sistemi ER Diyagramı](database/schema.png)
@@ -66,10 +78,9 @@ Veritabanı yapısı, örnek veriler ve diyagram `database/` klasöründe bulunm
    spring.datasource.password=KENDI_SIFRENIZ
    ```
 4. IntelliJ IDEA'da projeyi açın, Maven'ı yenileyin ve `OtelApplication` sınıfını çalıştırın.
-5. Uygulama ayağa kalktıktan sonra REST API uçlarını test etmek için tarayıcıdan Swagger UI arayüzünü açın:
-   ```
-   http://localhost:8080/swagger-ui/index.html
-   ```
+5. Uygulama ayağa kalktıktan sonra tarayıcıdan erişin:
+   - **Web Yönetim Paneli:** `http://localhost:8080`
+   - **Swagger API Dokümantasyonu:** `http://localhost:8080/swagger-ui/index.html`
 
 ---
 
@@ -81,6 +92,9 @@ VeriTabaniProje/
 │   ├── schema.sql
 │   ├── seed.sql
 │   └── schema.png
+├── docs/
+│   ├── login.png
+│   └── dashboard.png
 ├── odev1/
 ├── src/main/
 │   ├── java/me/otelrezervasyon/
@@ -91,6 +105,7 @@ VeriTabaniProje/
 │   │   ├── service/
 │   │   └── OtelApplication.java
 │   └── resources/
+│       ├── static/
 │       └── application.properties
 ├── pom.xml
 └── README.md
@@ -101,7 +116,7 @@ VeriTabaniProje/
 ## 📌 Proje Durumu
 
 - [x] Proje iskeleti (Spring Boot + Maven)
-- [x] Veritabanı şeması, trigger'lar ve örnek veriler (`schema.sql`, `seed.sql`)
+- [x] Veritabanı şeması, trigger'lar ve sentetik örnek veriler (`schema.sql`, `seed.sql`)
 - [x] ER diyagramı (`schema.png`)
 - [x] Entity sınıfları (12 tablo için JPA eşleştirmeleri ve `ddl-auto=validate`)
 - [x] Repository katmanı (12 tablo için `JpaRepository` arayüzleri)
@@ -109,8 +124,8 @@ VeriTabaniProje/
 - [x] Misafir, Personel ve Rezervasyon servis/controller uçları
 - [x] Konaklama (check-in / `check_out_yap` prosedürü) ve Ödeme servis/controller uçları
 - [x] Global hata yönetimi (`@RestControllerAdvice` / `GlobalExceptionHandler`)
-- [ ] Yardımcı tablo uçları (`EkHizmet`, `SezonFiyati` vb.)
-- [ ] Spring Security + JWT kimlik doğrulama ve arayüz entegrasyonu
+- [x] Spring Security + JWT kimlik doğrulama ve kurumsal koyu temalı arayüz entegrasyonu
+- [ ] Yardımcı tablo uçları (`SezonFiyati` vb.)
 
 ---
 
@@ -121,12 +136,13 @@ VeriTabaniProje/
 - **Dokümantasyon (ER Diyagramı):** 9 tablolu veritabanı mimarisini ve ilişkilerini gösteren `schema.png` diyagramı `database/` dizinine ve `README.md` dosyasına eklendi. (21.11.2026)
 - **Veritabanı (SQL):** Veritabanı şeması yeniden düzenlendi. `OdaTipi`, `SezonFiyati`, `Misafir`, `Kullanici`, `Personel`, `Rezervasyon`, `Konaklama`, `EkHizmet`, `KonaklamaHizmeti`, `Odeme`, `TemizlikKaydi` ve `IslemLog` tabloları oluşturuldu. Foreign Key ilişkileri, veri bütünlüğü kısıtlamaları ve CHECK kontrolleri eklendi. (29.11.2026)
 - **Dokümantasyon (ER Diyagramı):** Güncellenen veritabanı şemasına uygun ER diyagramı oluşturuldu ve proje dosyalarına eklendi. (29.11.2026)
-- **Veritabanı (SQL):** Rezervasyon tarih çakışma kontrolü ve oda durum güncelleme trigger'ları ile örnek verileri içeren `seed.sql` dosyası eklendi. (12.12.2026)
+- **Veritabanı (SQL):** Rezervasyon tarih çakışma kontrolü ve oda durum güncelleme trigger'ları ile sentetik örnek verileri içeren `seed.sql` dosyası eklendi. (12.12.2026)
 - **Backend (Entity & Repository):** Güncel veritabanı şemasındaki 12 tablonun tamamı için JPA Entity sınıfları ve `JpaRepository` arayüzleri oluşturuldu; `ddl-auto=validate` şema doğrulaması ve Swagger UI aktif edildi. (14.12.2026)
 - **Backend (Service & Controller):** `OdaTipi` ve `Oda` modülleri için CRUD servisleri ve REST uçları yazıldı; `JdbcTemplate` ile `bos_oda_listele` saklı yordamını çağıran `/api/odalar/bos` endpoint'i eklendi. (14.12.2026)
 - **Backend (Service & Controller):** `Misafir`, `Personel` ve `Rezervasyon` modülleri için servis katmanı ve REST API endpoint'leri oluşturuldu; `@ManyToOne(fetch = FetchType.LAZY)` ilişkileri için güvenli JSON dönüşümü sağlandı. (16.12.2026)
 - **Backend (Service & Controller):** `Konaklama` modülü ve `check_out_yap` transaction prosedürünü çağıran check-in / check-out uçları ile `Odeme` servis ve REST API endpoint'leri eklendi. (17.12.2026)
 - **Backend (Exception Handling):** `GlobalExceptionHandler` (`@RestControllerAdvice`) sınıfı eklenerek veritabanı trigger/kısıtlama hataları ve bulunamadı (`404`) yanıtları standart JSON formatına alındı. (17.12.2026)
+- **Frontend & Güvenlik (UI/UX & Dokümantasyon):** Kurumsal koyu temalı web yönetim paneli (`static/`), canlı tablo filtreleme ve metrik kartları entegre edildi. Hibernate proxy serileştirme sorunu (`fail-on-empty-beans=false`) giderildi; `ek_hizmet`, `konaklama`, `odeme` ve `temizlik_kaydi` tabloları sunum için sentetik verilerle dolduruldu ve ekran görüntüleri `README.md` dosyasına eklendi. (20.12.2026)
 
 ---
 
