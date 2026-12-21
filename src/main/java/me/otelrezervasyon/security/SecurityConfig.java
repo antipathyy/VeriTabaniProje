@@ -2,6 +2,7 @@ package me.otelrezervasyon.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -38,10 +39,19 @@ public class SecurityConfig {
                                 "/v3/api-docs/**",
                                 "/",
                                 "/index.html",
+                                "/favicon.ico",
+                                "/error",
                                 "/css/**",
                                 "/js/**",
                                 "/images/**"
                         ).permitAll()
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/odalar", "/api/odalar/**",
+                                "/api/oda-tipleri", "/api/oda-tipleri/**"
+                        ).permitAll()
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers("/api/rezervasyonlar", "/api/rezervasyonlar/**")
+                        .authenticated()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);

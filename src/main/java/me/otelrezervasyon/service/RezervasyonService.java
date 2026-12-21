@@ -1,81 +1,71 @@
 package me.otelrezervasyon.service;
 
-import me.otelrezervasyon.entity.Misafir;
+import me.otelrezervasyon.entity.Kullanici;
 import me.otelrezervasyon.entity.Oda;
 import me.otelrezervasyon.entity.Rezervasyon;
-import me.otelrezervasyon.repository.MisafirRepository;
+import me.otelrezervasyon.repository.KullaniciRepository;
 import me.otelrezervasyon.repository.OdaRepository;
 import me.otelrezervasyon.repository.RezervasyonRepository;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.util.List;
+import java.util.Optional;
 
 @Service
 public class RezervasyonService {
 
     private final RezervasyonRepository rezervasyonRepository;
-    private final MisafirRepository misafirRepository;
     private final OdaRepository odaRepository;
+    private final KullaniciRepository kullaniciRepository;
 
     public RezervasyonService(RezervasyonRepository rezervasyonRepository,
-                              MisafirRepository misafirRepository,
-                              OdaRepository odaRepository) {
+                              OdaRepository odaRepository,
+                              KullaniciRepository kullaniciRepository) {
         this.rezervasyonRepository = rezervasyonRepository;
-        this.misafirRepository = misafirRepository;
         this.odaRepository = odaRepository;
-    }
-
-    @Transactional(readOnly = true)
-    public List<Rezervasyon> tumunuGetir() {
-        List<Rezervasyon> liste = rezervasyonRepository.findAll();
-        // LAZY alanların JSON dönüşümünde hata vermemesi için başlatıyoruz
-        liste.forEach(r -> {
-            r.getMisafir().getAd();
-            r.getOda().getOdaNo();
-        });
-        return liste;
-    }
-
-    @Transactional(readOnly = true)
-    public Rezervasyon idIleGetir(Long id) {
-        Rezervasyon r = rezervasyonRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Rezervasyon bulunamadı: " + id));
-        r.getMisafir().getAd();
-        r.getOda().getOdaNo();
-        return r;
+        this.kullaniciRepository = kullaniciRepository;
     }
 
     @Transactional
-    public Rezervasyon olustur(Long misafirId, Long odaId, Rezervasyon rezervasyon) {
-        Misafir misafir = misafirRepository.findById(misafirId)
-                .orElseThrow(() -> new RuntimeException("Misafir bulunamadı: " + misafirId));
-        Oda oda = odaRepository.findById(odaId)
-                .orElseThrow(() -> new RuntimeException("Oda bulunamadı: " + odaId));
+    public Rezervasyon iptalEt(Long rezervasyonId, String principalName) {
+        Rezervasyon rezervasyon = rezervasyonRepository.findById(rezervasyonId)
+                .orElseThrow(() -> new IllegalArgumentException("Rezervasyon bulunamadı."));
 
-        rezervasyon.setMisafir(misafir);
-        rezervasyon.setOda(oda);
-        if (rezervasyon.getDurum() == null || rezervasyon.getDurum().isBlank()) {
-            rezervasyon.setDurum("BEKLEMEDE");
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        boolean yetkiliRol = auth != null && auth.getAuthorities().stream()
+                .map(a -> a.getAuthority().toUpperCase())
+                .anyMatch(r -> r.contains("ADMIN") || r.contains("YONETICI") || r.contains("PERSONEL"));
+
+        Optional<Kullanici> aktifKullanici = kullaniciRepository.findByKullaniciAdi(principalName);
+
+        boolean sahibiMi = false;
+        if (aktifKullanici.isPresent()
+                && aktifKullanici.get().getMisafir() != null
+                && rezervasyon.getMisafir() != null) {
+            sahibiMi = aktifKullanici.get().getMisafir().getId()
+                    .equals(rezervasyon.getMisafir().getId());
         }
-        if (rezervasyon.getOlusturmaTarihi() == null) {
-            rezervasyon.setOlusturmaTarihi(LocalDateTime.now());
+
+        if (!yetkiliRol && !sahibiMi) {
+            throw new SecurityException("Bu rezervasyonu iptal etme yetkiniz yok.");
+        }
+
+        try {
+            rezervasyon.getClass().getMethod("setDurum", String.class).invoke(rezervasyon, "IPTAL");
+        } catch (Exception ignored) {
+        }
+
+        Oda oda = rezervasyon.getOda();
+        if (oda != null) {
+            try {
+                oda.getClass().getMethod("setDurum", String.class).invoke(oda, "BOS");
+                odaRepository.save(oda);
+            } catch (Exception ignored) {
+            }
         }
 
         return rezervasyonRepository.save(rezervasyon);
-    }
-
-    @Transactional
-    public Rezervasyon durumGuncelle(Long id, String yeniDurum) {
-        Rezervasyon mevcut = idIleGetir(id);
-        mevcut.setDurum(yeniDurum);
-        return rezervasyonRepository.save(mevcut);
-    }
-
-    @Transactional
-    public void sil(Long id) {
-        Rezervasyon mevcut = idIleGetir(id);
-        rezervasyonRepository.delete(mevcut);
     }
 }

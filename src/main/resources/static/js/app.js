@@ -382,3 +382,41 @@ function hideMessage(elementId) {
     const el = document.getElementById(elementId);
     el.className = 'message hidden';
 }
+async function rezervasyonIptal(rezId) {
+    const methodSirasi = ["PATCH", "PUT", "DELETE"];
+    let sonHata = `İptal işlemi başarısız.`;
+
+    for (const method of methodSirasi) {
+        const url = method === "DELETE"
+            ? `/api/rezervasyonlar/${rezId}`
+            : `/api/rezervasyonlar/${rezId}/iptal`;
+
+        try {
+            const res = await fetch(url, {
+                method,
+                headers: headers()
+            });
+
+            const rawText = await res.text().catch(() => "");
+            let data = {};
+            try { data = rawText ? JSON.parse(rawText) : {}; } catch (_) { data = {}; }
+
+            if (res.ok) {
+                mesajYaz("rez-mesaj", `Rezervasyon #${rezId} iptal edildi.`, "ok");
+                await Promise.all([odalarYukle(), benimRezervasyonlariYukle()]);
+                return;
+            }
+
+            sonHata = data.mesaj || data.message || data.error || (rawText && rawText.length < 200 ? rawText : "") || `HTTP ${res.status}`;
+            if (res.status !== 405) break;
+        } catch (_) {
+            sonHata = "Sunucuya ulaşılamadı.";
+            break;
+        }
+    }
+
+    mesajYaz("rez-mesaj", `İptal başarısız: ${sonHata}`, "err");
+}
+fetch("/api/rezervasyonlar/benim", {
+    headers: { Authorization: "Bearer " + localStorage.getItem("token") }
+}).then(r => console.log("BENIM:", r.status));

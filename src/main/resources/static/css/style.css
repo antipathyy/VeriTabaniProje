@@ -546,3 +546,6 @@ tbody tr:last-child td {
     .sidebar { width: 200px; }
     .main-content { padding: 20px; }
 }
+
+.modal-card form { display: grid; gap: 12px; }
+.modal-card form[hidden] { display: none; }

@@ -9,6 +9,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/oda-tipleri")
 public class OdaTipiController {
+
     private final OdaTipiService odaTipiService;
 
     public OdaTipiController(OdaTipiService odaTipiService) {
