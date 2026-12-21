@@ -1,3 +1,4 @@
+
 # 🏨 Otel Rezervasyon ve Konaklama Yönetim Sistemi
 
 Bu proje, Karadeniz Teknik Üniversitesi Veritabanı Yönetim Sistemleri dersi için hazırlanmıştır. Temel amacı; otel odalarını, misafir bilgilerini, rezervasyonları, konaklamaları ve ödemeleri kolayca yönetmeyi sağlayan tam kapsamlı bir sistem sunmaktır.
@@ -16,7 +17,7 @@ Sistem üzerinden oda bilgileri, misafir kayıtları, rezervasyonlar, check-in/c
 
 ### Giriş Ekranı
 
-![OtelMS Ekran Görüntüsü](docs/foto.png)
+<img width="1920" height="1080" alt="foto" src="https://github.com/user-attachments/assets/1612ff45-a727-4e57-a441-3cad5c560831" />
 
 
 ---
