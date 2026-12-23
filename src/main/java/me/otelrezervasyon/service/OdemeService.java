@@ -15,11 +15,14 @@ public class OdemeService {
 
     private final OdemeRepository odemeRepository;
     private final KonaklamaRepository konaklamaRepository;
+    private final AktifKullaniciService aktifKullaniciService;
 
     public OdemeService(OdemeRepository odemeRepository,
-                        KonaklamaRepository konaklamaRepository) {
+                        KonaklamaRepository konaklamaRepository,
+                        AktifKullaniciService aktifKullaniciService) {
         this.odemeRepository = odemeRepository;
         this.konaklamaRepository = konaklamaRepository;
+        this.aktifKullaniciService = aktifKullaniciService;
     }
 
     @Transactional(readOnly = true)
@@ -43,6 +46,7 @@ public class OdemeService {
         Konaklama konaklama = konaklamaRepository.findById(konaklamaId)
                 .orElseThrow(() -> new RuntimeException("Konaklama bulunamadı: " + konaklamaId));
 
+        aktifKullaniciService.logIcinAyarla();
         odeme.setKonaklama(konaklama);
         if (odeme.getOdemeTarihi() == null) {
             odeme.setOdemeTarihi(LocalDateTime.now());
@@ -56,6 +60,7 @@ public class OdemeService {
     @Transactional
     public Odeme durumGuncelle(Long id, String yeniDurum) {
         Odeme mevcut = idIleGetir(id);
+        aktifKullaniciService.logIcinAyarla();
         mevcut.setDurum(yeniDurum);
         return odemeRepository.save(mevcut);
     }
@@ -63,6 +68,7 @@ public class OdemeService {
     @Transactional
     public void sil(Long id) {
         Odeme mevcut = idIleGetir(id);
+        aktifKullaniciService.logIcinAyarla();
         odemeRepository.delete(mevcut);
     }
 }

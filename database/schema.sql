@@ -124,7 +124,7 @@ CREATE TABLE konaklama (
 
     CHECK (yetiskin_sayisi > 0),
     CHECK (cocuk_sayisi >= 0),
-    CHECK (gercek_cikis_saati IS NULL OR gercek_cikis_saati > gercek_giris_saati)
+    CHECK (gercek_cikis_saati IS NULL OR gercek_cikis_saati >= gercek_giris_saati)
 );
 
 CREATE TABLE konaklama_hizmet (

@@ -19,8 +19,8 @@ public class KonaklamaHizmetController {
     }
 
     @GetMapping
-    public List<KonaklamaHizmet> tumunuGetir() {
-        return konaklamaHizmetService.tumunuGetir();
+    public List<KonaklamaHizmet> tumunuGetir(@RequestParam(required = false) Long konaklamaId) {
+        return konaklamaHizmetService.tumunuGetir(konaklamaId);
     }
 
     @GetMapping("/{id}")
