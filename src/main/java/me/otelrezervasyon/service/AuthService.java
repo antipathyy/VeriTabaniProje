@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.Locale;
 
 @Service
 public class AuthService {
@@ -37,23 +38,27 @@ public class AuthService {
 
     @Transactional
     public Kullanici misafirKaydet(KayitIstek istek) {
-        if (bosMu(istek.ad()) || bosMu(istek.soyad()) || bosMu(istek.tcPasaportNo())
+        if (istek == null || bosMu(istek.ad()) || bosMu(istek.soyad()) || bosMu(istek.tcPasaportNo())
                 || bosMu(istek.eposta()) || istek.dogumTarihi() == null) {
             throw new IllegalArgumentException("Ad, soyad, TC/pasaport no, e-posta ve doğum tarihi zorunludur.");
         }
-        Kullanici kullanici = kullaniciHazirla(istek.kullaniciAdi(), istek.sifre());
 
-        if (misafirRepository.existsByTcPasaportNo(istek.tcPasaportNo().trim())
-                || misafirRepository.findByEpostaIgnoreCase(istek.eposta().trim()).isPresent()) {
+        String tcTemiz = istek.tcPasaportNo().trim();
+        String epostaTemiz = istek.eposta().trim().toLowerCase(Locale.ROOT);
+
+        if (misafirRepository.existsByTcPasaportNo(tcTemiz)
+                || misafirRepository.findByEpostaIgnoreCase(epostaTemiz).isPresent()) {
             throw new IllegalArgumentException("Bu TC/pasaport no veya e-posta ile kayıtlı bir misafir var.");
         }
+
+        Kullanici kullanici = kullaniciHazirla(istek.kullaniciAdi(), istek.sifre());
 
         Misafir misafir = new Misafir();
         misafir.setAd(istek.ad().trim());
         misafir.setSoyad(istek.soyad().trim());
-        misafir.setTcPasaportNo(istek.tcPasaportNo().trim());
-        misafir.setEposta(istek.eposta().trim());
-        misafir.setTelefon(istek.telefon());
+        misafir.setTcPasaportNo(tcTemiz);
+        misafir.setEposta(epostaTemiz);
+        misafir.setTelefon(bosMu(istek.telefon()) ? null : istek.telefon().trim());
         misafir.setDogumTarihi(istek.dogumTarihi());
 
         kullanici.setRol("MISAFIR");
@@ -63,7 +68,7 @@ public class AuthService {
 
     @Transactional
     public Kullanici personelHesabiAc(PersonelHesapIstek istek) {
-        if (istek.personelId() == null) {
+        if (istek == null || istek.personelId() == null) {
             throw new IllegalArgumentException("Personel seçilmelidir.");
         }
         Personel personel = personelRepository.findById(istek.personelId())
@@ -78,7 +83,8 @@ public class AuthService {
     }
 
     public Kullanici girisYap(String kullaniciAdi, String sifre) {
-        return kullaniciRepository.findByKullaniciAdi(kullaniciAdi)
+        String arananKullaniciAdi = kullaniciAdi == null ? "" : kullaniciAdi.trim();
+        return kullaniciRepository.findByKullaniciAdi(arananKullaniciAdi)
                 .filter(k -> sifre != null && passwordEncoder.matches(sifre, k.getSifre()))
                 .orElseThrow(() -> new IllegalArgumentException("Kullanıcı adı veya şifre hatalı."));
     }
@@ -87,11 +93,12 @@ public class AuthService {
         if (bosMu(kullaniciAdi) || bosMu(sifre)) {
             throw new IllegalArgumentException("Kullanıcı adı ve şifre boş olamaz.");
         }
-        if (kullaniciRepository.existsByKullaniciAdi(kullaniciAdi.trim())) {
-            throw new IllegalArgumentException("Bu kullanıcı adı zaten alınmış: " + kullaniciAdi);
+        String temizKullaniciAdi = kullaniciAdi.trim();
+        if (kullaniciRepository.existsByKullaniciAdi(temizKullaniciAdi)) {
+            throw new IllegalArgumentException("Bu kullanıcı adı zaten alınmış: " + temizKullaniciAdi);
         }
         Kullanici kullanici = new Kullanici();
-        kullanici.setKullaniciAdi(kullaniciAdi.trim());
+        kullanici.setKullaniciAdi(temizKullaniciAdi);
         kullanici.setSifre(passwordEncoder.encode(sifre));
         return kullanici;
     }
