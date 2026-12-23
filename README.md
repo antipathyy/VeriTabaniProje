@@ -1,4 +1,3 @@
-
 # 🏨 Otel Rezervasyon ve Konaklama Yönetim Sistemi
 
 Bu proje, Karadeniz Teknik Üniversitesi Veritabanı Yönetim Sistemleri dersi için hazırlanmıştır. Temel amacı; otel odalarını, misafir bilgilerini, rezervasyonları, konaklamaları ve ödemeleri kolayca yönetmeyi sağlayan tam kapsamlı bir sistem sunmaktır.
@@ -126,7 +125,7 @@ VeriTabaniProje/
 - [x] Konaklama (check-in / `check_out_yap` prosedürü) ve Ödeme servis/controller uçları
 - [x] Yardımcı tablo uçları (`SezonFiyati`, `TemizlikKaydi`, `EkHizmet`, `KonaklamaHizmet`)
 - [x] Global hata yönetimi (`@RestControllerAdvice` / `GlobalExceptionHandler`)
-- [x] Spring Security + JWT kimlik doğrulama ve kurumsal koyu temalı arayüz entegrasyonu
+- [x] Spring Security + JWT kimlik doğrulama, güncellenmiş kayıt formu ve kurumsal koyu temalı arayüz entegrasyonu
 
 ---
 
@@ -145,6 +144,7 @@ VeriTabaniProje/
 - **Backend (Exception Handling):** `GlobalExceptionHandler` (`@RestControllerAdvice`) sınıfı eklenerek veritabanı trigger/kısıtlama hataları ve bulunamadı (`404`) yanıtları standart JSON formatına alındı. (17.12.2026)
 - **Frontend & Güvenlik (UI/UX & Dokümantasyon):** Kurumsal koyu temalı web yönetim paneli (`static/`), canlı tablo filtreleme ve metrik kartları entegre edildi. Hibernate proxy serileştirme sorunu (`fail-on-empty-beans=false`) giderildi; `ek_hizmet`, `konaklama`, `odeme` ve `temizlik_kaydi` tabloları sunum için sentetik verilerle dolduruldu ve ekran görüntüleri `README.md` dosyasına eklendi. (20.12.2026)
 - **Backend & Dokümantasyon:** Rezervasyon `misafir_id` eşleştirmesi, iptal yetkisi ve oda güncelleme endpoint'leri düzeltildi; `README.md` ve ekran görüntüleri güncellendi. (21.12.2026)
+- **Frontend & Backend (Kimlik Doğrulama):** Kayıt (`Üye Ol`) formuna `Ad`, `Soyad`, `TC / Pasaport No`, `Telefon (Opsiyonel)` ve `Doğum Tarihi` alanları eklendi; eski DOM ID (`uye-adsoyad`) kaynaklı `TypeError` hatası giderildi ve kayıt doğrulaması `AuthService` ile senkronize edildi. Giriş/kayıt modalındaki taşma sorunu kaydırılabilir (`overflow-y: auto`) düzenle çözüldü. (23.12.2026)
 
 ---
 
