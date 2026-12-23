@@ -86,23 +86,36 @@ document.addEventListener('DOMContentLoaded', () => {
 function switchAuthTab(tab) {
     const tabs = document.querySelectorAll('.auth-tab');
     tabs.forEach(t => t.classList.remove('active'));
-    hideMessage('auth-message');
+    hideMessage('auth-mesaj');
+
+    const loginForm = document.getElementById('giris-form');
+    const registerForm = document.getElementById('uye-form');
 
     if (tab === 'login') {
-        tabs[0].classList.add('active');
-        document.getElementById('login-form').classList.remove('hidden');
-        document.getElementById('register-form').classList.add('hidden');
+        tabs[0]?.classList.add('active');
+        loginForm?.removeAttribute('hidden');
+        registerForm?.setAttribute('hidden', '');
     } else {
-        tabs[1].classList.add('active');
-        document.getElementById('login-form').classList.add('hidden');
-        document.getElementById('register-form').classList.remove('hidden');
+        tabs[1]?.classList.add('active');
+        loginForm?.setAttribute('hidden', '');
+        registerForm?.removeAttribute('hidden');
     }
 }
 
-async function handleLogin(e) {
+function headers(extra = {}) {
+    const token = localStorage.getItem('token');
+    return {
+        ...(token ? { 'Authorization': 'Bearer ' + token } : {}),
+        ...extra
+    };
+}
+
+async function girisYap(e) {
     e.preventDefault();
-    const kullaniciAdi = document.getElementById('login-username').value.trim();
-    const sifre = document.getElementById('login-password').value;
+    hideMessage('auth-mesaj');
+
+    const kullaniciAdi = document.getElementById('giris-mail')?.value.trim() || '';
+    const sifre = document.getElementById('giris-sifre')?.value || '';
 
     try {
         const res = await fetch('/api/auth/login', {
@@ -110,50 +123,68 @@ async function handleLogin(e) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ kullaniciAdi, sifre })
         });
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
 
         if (!res.ok) {
-            showMessage('auth-message', data.mesaj || 'Giriş başarısız.', 'error');
+            showMessage('auth-mesaj', data.mesaj || data.message || 'Giriş başarısız.', 'error');
             return;
         }
 
         saveSession(data);
+        if (typeof modalKapat === 'function') modalKapat();
         showApp();
     } catch {
-        showMessage('auth-message', 'Sunucuya bağlanılamadı.', 'error');
+        showMessage('auth-mesaj', 'Sunucuya bağlanılamadı.', 'error');
     }
 }
 
-async function handleRegister(e) {
+async function uyeOl(e) {
     e.preventDefault();
-    const kullaniciAdi = document.getElementById('reg-username').value.trim();
-    const sifre = document.getElementById('reg-password').value;
-    const rol = document.getElementById('reg-role').value;
+    hideMessage('auth-mesaj');
+
+    const payload = {
+        kullaniciAdi: document.getElementById('uye-kullanici')?.value.trim() || '',
+        sifre: document.getElementById('uye-sifre')?.value || '',
+        ad: document.getElementById('uye-ad')?.value.trim() || '',
+        soyad: document.getElementById('uye-soyad')?.value.trim() || '',
+        tcPasaportNo: document.getElementById('uye-tc-pasaport')?.value.trim() || '',
+        eposta: (document.getElementById('uye-mail')?.value.trim() || '').toLowerCase(),
+        telefon: document.getElementById('uye-telefon')?.value.trim() || null,
+        dogumTarihi: document.getElementById('uye-dogum-tarihi')?.value || null
+    };
+
+    if (!payload.kullaniciAdi || !payload.sifre || !payload.ad || !payload.soyad
+        || !payload.tcPasaportNo || !payload.eposta || !payload.dogumTarihi) {
+        showMessage('auth-mesaj', 'Ad, soyad, TC/pasaport no, e-posta, doğum tarihi ve şifre zorunludur.', 'error');
+        return;
+    }
 
     try {
         const res = await fetch('/api/auth/register', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ kullaniciAdi, sifre, rol })
+            body: JSON.stringify(payload)
         });
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
 
         if (!res.ok) {
-            showMessage('auth-message', data.mesaj || 'Kayıt başarısız.', 'error');
+            showMessage('auth-mesaj', data.mesaj || data.message || 'Kayıt başarısız.', 'error');
             return;
         }
 
         saveSession(data);
+        document.getElementById('uye-form')?.reset();
+        if (typeof modalKapat === 'function') modalKapat();
         showApp();
     } catch {
-        showMessage('auth-message', 'Sunucuya bağlanılamadı.', 'error');
+        showMessage('auth-mesaj', 'Sunucuya bağlanılamadı.', 'error');
     }
 }
 
 function saveSession(data) {
-    localStorage.setItem('token', data.token);
-    localStorage.setItem('kullaniciAdi', data.kullaniciAdi);
-    localStorage.setItem('rol', data.rol);
+    if (data.token) localStorage.setItem('token', data.token);
+    if (data.kullaniciAdi) localStorage.setItem('kullaniciAdi', data.kullaniciAdi);
+    if (data.rol) localStorage.setItem('rol', data.rol);
 }
 
 function logout() {
@@ -164,19 +195,24 @@ function logout() {
 }
 
 function showAuth() {
-    document.getElementById('auth-screen').classList.remove('hidden');
-    document.getElementById('app-screen').classList.add('hidden');
+    document.getElementById('auth-screen')?.classList.remove('hidden');
+    document.getElementById('app-screen')?.classList.add('hidden');
 }
 
 function showApp() {
-    document.getElementById('auth-screen').classList.add('hidden');
-    document.getElementById('app-screen').classList.remove('hidden');
+    document.getElementById('auth-screen')?.classList.add('hidden');
+    document.getElementById('app-screen')?.classList.remove('hidden');
 
     const user = localStorage.getItem('kullaniciAdi') || 'Kullanıcı';
     const rol = localStorage.getItem('rol') || '';
-    document.getElementById('user-name').textContent = user;
-    document.getElementById('user-role').textContent = rol;
-    document.getElementById('user-avatar').textContent = user.charAt(0).toUpperCase();
+
+    const userNameEl = document.getElementById('user-name');
+    const userRoleEl = document.getElementById('user-role');
+    const userAvatarEl = document.getElementById('user-avatar');
+
+    if (userNameEl) userNameEl.textContent = user;
+    if (userRoleEl) userRoleEl.textContent = rol;
+    if (userAvatarEl) userAvatarEl.textContent = user.charAt(0).toUpperCase();
 
     loadStats();
     const firstBtn = document.querySelector('.nav-item');
@@ -185,9 +221,7 @@ function showApp() {
 
 async function fetchWithAuth(url) {
     return fetch(url, {
-        headers: {
-            'Authorization': 'Bearer ' + localStorage.getItem('token')
-        }
+        headers: headers()
     });
 }
 
@@ -200,14 +234,16 @@ async function loadStats() {
     ];
 
     for (const item of endpoints) {
+        const el = document.getElementById(item.id);
+        if (!el) continue;
         try {
             const res = await fetchWithAuth(item.url);
             if (res.ok) {
                 const data = await res.json();
-                document.getElementById(item.id).textContent = Array.isArray(data) ? data.length : '—';
+                el.textContent = Array.isArray(data) ? data.length : '—';
             }
         } catch {
-            document.getElementById(item.id).textContent = '—';
+            el.textContent = '—';
         }
     }
 }
@@ -220,29 +256,32 @@ async function loadSection(sectionKey, btnElement) {
     document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
     if (btnElement) btnElement.classList.add('active');
 
-    document.getElementById('page-title').textContent = config.title;
-    document.getElementById('page-subtitle').textContent = config.subtitle;
-    document.getElementById('search-input').value = '';
+    const titleEl = document.getElementById('page-title');
+    const subtitleEl = document.getElementById('page-subtitle');
+    const searchEl = document.getElementById('search-input');
+    if (titleEl) titleEl.textContent = config.title;
+    if (subtitleEl) subtitleEl.textContent = config.subtitle;
+    if (searchEl) searchEl.value = '';
     hideMessage('app-message');
 
     const thead = document.getElementById('table-head');
     const tbody = document.getElementById('table-body');
-    thead.innerHTML = '';
-    tbody.innerHTML = '<tr><td class="empty">Veriler yükleniyor...</td></tr>';
+    if (thead) thead.innerHTML = '';
+    if (tbody) tbody.innerHTML = '<tr><td class="empty">Veriler yükleniyor...</td></tr>';
 
     try {
         const res = await fetchWithAuth(config.endpoint);
 
         if (res.status === 401 || res.status === 403) {
             logout();
-            showMessage('auth-message', 'Oturum süresi doldu, lütfen tekrar giriş yapın.', 'error');
+            showMessage('auth-mesaj', 'Oturum süresi doldu, lütfen tekrar giriş yapın.', 'error');
             return;
         }
 
         if (!res.ok) {
             const errData = await res.json().catch(() => ({}));
             currentRows = [];
-            tbody.innerHTML = '<tr><td class="empty">Veriler alınamadı.</td></tr>';
+            if (tbody) tbody.innerHTML = '<tr><td class="empty">Veriler alınamadı.</td></tr>';
             showMessage('app-message', errData.mesaj || 'İstek başarısız oldu.', 'error');
             return;
         }
@@ -252,7 +291,7 @@ async function loadSection(sectionKey, btnElement) {
         renderTable(currentRows);
     } catch {
         currentRows = [];
-        tbody.innerHTML = '<tr><td class="empty">Sunucuya bağlanılamadı.</td></tr>';
+        if (tbody) tbody.innerHTML = '<tr><td class="empty">Sunucuya bağlanılamadı.</td></tr>';
         showMessage('app-message', 'Sunucuya bağlanılamadı.', 'error');
     }
 }
@@ -264,7 +303,7 @@ function refreshCurrentSection() {
 }
 
 function filterTable() {
-    const query = document.getElementById('search-input').value.trim().toLowerCase();
+    const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
     if (!query) {
         renderTable(currentRows);
         return;
@@ -288,7 +327,10 @@ function formatColumnName(col) {
 function renderTable(rows) {
     const thead = document.getElementById('table-head');
     const tbody = document.getElementById('table-body');
-    document.getElementById('record-count').textContent = `${rows.length} kayıt listeleniyor`;
+    const countEl = document.getElementById('record-count');
+    if (countEl) countEl.textContent = `${rows.length} kayıt listeleniyor`;
+
+    if (!thead || !tbody) return;
 
     if (!rows.length) {
         thead.innerHTML = '';
@@ -374,20 +416,29 @@ function formatCell(col, val) {
 
 function showMessage(elementId, text, type) {
     const el = document.getElementById(elementId);
+    if (!el) return;
     el.textContent = text;
+    el.removeAttribute('hidden');
     el.className = `message ${type}`;
 }
 
 function hideMessage(elementId) {
     const el = document.getElementById(elementId);
+    if (!el) return;
+    el.setAttribute('hidden', '');
     el.className = 'message hidden';
 }
+
+function mesajYaz(elementId, text, type) {
+    showMessage(elementId, text, type === 'ok' ? 'success' : 'error');
+}
+
 async function rezervasyonIptal(rezId) {
-    const methodSirasi = ["PATCH", "PUT", "DELETE"];
-    let sonHata = `İptal işlemi başarısız.`;
+    const methodSirasi = ['PATCH', 'PUT', 'DELETE'];
+    let sonHata = 'İptal işlemi başarısız.';
 
     for (const method of methodSirasi) {
-        const url = method === "DELETE"
+        const url = method === 'DELETE'
             ? `/api/rezervasyonlar/${rezId}`
             : `/api/rezervasyonlar/${rezId}/iptal`;
 
@@ -397,26 +448,9 @@ async function rezervasyonIptal(rezId) {
                 headers: headers()
             });
 
-            const rawText = await res.text().catch(() => "");
+            const rawText = await res.text().catch(() => '');
             let data = {};
             try { data = rawText ? JSON.parse(rawText) : {}; } catch (_) { data = {}; }
 
             if (res.ok) {
-                mesajYaz("rez-mesaj", `Rezervasyon #${rezId} iptal edildi.`, "ok");
-                await Promise.all([odalarYukle(), benimRezervasyonlariYukle()]);
-                return;
-            }
-
-            sonHata = data.mesaj || data.message || data.error || (rawText && rawText.length < 200 ? rawText : "") || `HTTP ${res.status}`;
-            if (res.status !== 405) break;
-        } catch (_) {
-            sonHata = "Sunucuya ulaşılamadı.";
-            break;
-        }
-    }
-
-    mesajYaz("rez-mesaj", `İptal başarısız: ${sonHata}`, "err");
-}
-fetch("/api/rezervasyonlar/benim", {
-    headers: { Authorization: "Bearer " + localStorage.getItem("token") }
-}).then(r => console.log("BENIM:", r.status));
+                mesajYaz('

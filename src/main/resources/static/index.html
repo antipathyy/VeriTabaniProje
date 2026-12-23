@@ -368,7 +368,7 @@
     </section>
 </main>
 
-<div id="auth-modal" class="modal-backdrop" hidden onclick="if (event.target === this) modalKapat()">
+<div id="auth-modal" class="modal-backdrop" hidden onclick="if (event.target === this) modalKapat()" style="position:fixed; inset:0; z-index:9999; overflow-y:auto; padding:16px; align-items:flex-start; justify-content:center;">
     <div class="modal-card">
         <div class="card-head" style="margin-bottom:0;">
             <div>
@@ -384,18 +384,44 @@
         </div>
 
         <form id="giris-form" onsubmit="girisYap(event)">
-            <label class="f-label">E-posta veya Kullanıcı Adı <input class="f-input" type="text" id="giris-mail" required /></label>
-            <label class="f-label">Şifre <input class="f-input" type="password" id="giris-sifre" required /></label>
+            <label class="f-label">E-posta veya Kullanıcı Adı
+                <input class="f-input" type="text" id="giris-mail" required />
+            </label>
+            <label class="f-label">Şifre
+                <input class="f-input" type="password" id="giris-sifre" required />
+            </label>
             <button type="submit" class="btn-primary">Giriş Yap</button>
         </form>
 
         <form id="uye-form" onsubmit="uyeOl(event)" hidden>
-            <label class="f-label">Kullanıcı Adı <input class="f-input" type="text" id="uye-kullanici" required /></label>
-            <label class="f-label">Ad Soyad <input class="f-input" type="text" id="uye-adsoyad" required /></label>
-            <label class="f-label">E-posta <input class="f-input" type="email" id="uye-mail" required /></label>
-            <label class="f-label">Şifre <input class="f-input" type="password" id="uye-sifre" required /></label>
+            <label class="f-label">Kullanıcı Adı
+                <input class="f-input" type="text" id="uye-kullanici" required />
+            </label>
+            <label class="f-label">Ad
+                <input class="f-input" type="text" id="uye-ad" required />
+            </label>
+            <label class="f-label">Soyad
+                <input class="f-input" type="text" id="uye-soyad" required />
+            </label>
+            <label class="f-label">TC / Pasaport No
+                <input class="f-input" type="text" id="uye-tc-pasaport" maxlength="30" required />
+            </label>
+            <label class="f-label">E-posta
+                <input class="f-input" type="email" id="uye-mail" required />
+            </label>
+            <label class="f-label">Telefon (Opsiyonel)
+                <input class="f-input" type="tel" id="uye-telefon" placeholder="05xx xxx xx xx" />
+            </label>
+            <label class="f-label">Doğum Tarihi
+                <input class="f-input" type="date" id="uye-dogum-tarihi" required />
+            </label>
+            <label class="f-label">Şifre
+                <input class="f-input" type="password" id="uye-sifre" minlength="6" required />
+            </label>
             <button type="submit" class="btn-primary">Üye Ol</button>
         </form>
+
+
 
         <div id="auth-mesaj" hidden></div>
     </div>
@@ -749,18 +775,35 @@
 
     async function uyeOl(e) {
         e.preventDefault();
-        const kullaniciAdi = document.getElementById("uye-kullanici").value.trim();
-        const adSoyad = document.getElementById("uye-adsoyad").value.trim();
-        const eposta = document.getElementById("uye-mail").value.trim();
-        const sifre = document.getElementById("uye-sifre").value;
+        const kullaniciAdi = document.getElementById("uye-kullanici")?.value.trim() || "";
+        const ad = document.getElementById("uye-ad")?.value.trim() || "";
+        const soyad = document.getElementById("uye-soyad")?.value.trim() || "";
+        const tcPasaportNo = document.getElementById("uye-tc-pasaport")?.value.trim() || "";
+        const eposta = (document.getElementById("uye-mail")?.value.trim() || "").toLowerCase();
+        const telefon = document.getElementById("uye-telefon")?.value.trim() || null;
+        const dogumTarihi = document.getElementById("uye-dogum-tarihi")?.value || null;
+        const sifre = document.getElementById("uye-sifre")?.value || "";
+
+        if (!kullaniciAdi || !ad || !soyad || !tcPasaportNo || !eposta || !dogumTarihi || !sifre) {
+            mesajYaz("auth-mesaj", "Kullanıcı adı, ad, soyad, TC/pasaport no, e-posta, doğum tarihi ve şifre zorunludur.", "err");
+            return;
+        }
 
         const res = await fetch("/api/auth/register", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                kullaniciAdi, username: kullaniciAdi,
-                adSoyad, eposta, email: eposta,
-                sifre, password: sifre
+                kullaniciAdi,
+                username: kullaniciAdi,
+                ad,
+                soyad,
+                tcPasaportNo,
+                eposta,
+                email: eposta,
+                telefon,
+                dogumTarihi,
+                sifre,
+                password: sifre
             })
         });
         const data = await res.json().catch(() => ({}));
