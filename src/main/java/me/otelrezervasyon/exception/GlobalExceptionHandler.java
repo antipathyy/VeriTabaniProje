@@ -23,6 +23,11 @@ public class GlobalExceptionHandler {
         return hataYaniti(status, mesaj);
     }
 
+    @ExceptionHandler(SecurityException.class)
+    public ResponseEntity handleSecurityException(SecurityException ex) {
+        return hataYaniti(HttpStatus.FORBIDDEN, ex.getMessage());
+    }
+
     @ExceptionHandler({DataIntegrityViolationException.class, DataAccessException.class})
     public ResponseEntity handleDatabaseException(Exception ex) {
         Throwable root = ex.getCause();

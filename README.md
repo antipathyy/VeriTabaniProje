@@ -1,3 +1,4 @@
+
 # 🏨 Otel Rezervasyon ve Konaklama Yönetim Sistemi
 
 Bu proje, Karadeniz Teknik Üniversitesi Veritabanı Yönetim Sistemleri dersi için hazırlanmıştır. Temel amacı; otel odalarını, misafir bilgilerini, rezervasyonları, konaklamaları ve ödemeleri kolayca yönetmeyi sağlayan tam kapsamlı bir sistem sunmaktır.
@@ -15,10 +16,9 @@ Sistem üzerinden oda bilgileri, misafir kayıtları, rezervasyonlar, check-in/c
 ## 🖼️ Ekran Görüntüleri
 
 ### Giriş Ekranı
-![OtelMS Giriş Ekranı](docs/login.png)
 
-### Yönetim Paneli (Dashboard)
-![OtelMS Dashboard](docs/dashboard.png)
+<img width="1920" height="1080" alt="foto" src="https://github.com/user-attachments/assets/1612ff45-a727-4e57-a441-3cad5c560831" />
+
 
 ---
 
@@ -94,7 +94,8 @@ VeriTabaniProje/
 │   └── schema.png
 ├── docs/
 │   ├── login.png
-│   └── dashboard.png
+│   ├── dashboard.png
+│   └── foto.png
 ├── odev1/
 ├── src/main/
 │   ├── java/me/otelrezervasyon/
@@ -123,9 +124,9 @@ VeriTabaniProje/
 - [x] Oda ve Oda Tipi CRUD servisleri ile `bos_oda_listele` stored procedure REST API uçları
 - [x] Misafir, Personel ve Rezervasyon servis/controller uçları
 - [x] Konaklama (check-in / `check_out_yap` prosedürü) ve Ödeme servis/controller uçları
+- [x] Yardımcı tablo uçları (`SezonFiyati`, `TemizlikKaydi`, `EkHizmet`, `KonaklamaHizmet`)
 - [x] Global hata yönetimi (`@RestControllerAdvice` / `GlobalExceptionHandler`)
 - [x] Spring Security + JWT kimlik doğrulama ve kurumsal koyu temalı arayüz entegrasyonu
-- [ ] Yardımcı tablo uçları (`SezonFiyati` vb.)
 
 ---
 
@@ -143,6 +144,7 @@ VeriTabaniProje/
 - **Backend (Service & Controller):** `Konaklama` modülü ve `check_out_yap` transaction prosedürünü çağıran check-in / check-out uçları ile `Odeme` servis ve REST API endpoint'leri eklendi. (17.12.2026)
 - **Backend (Exception Handling):** `GlobalExceptionHandler` (`@RestControllerAdvice`) sınıfı eklenerek veritabanı trigger/kısıtlama hataları ve bulunamadı (`404`) yanıtları standart JSON formatına alındı. (17.12.2026)
 - **Frontend & Güvenlik (UI/UX & Dokümantasyon):** Kurumsal koyu temalı web yönetim paneli (`static/`), canlı tablo filtreleme ve metrik kartları entegre edildi. Hibernate proxy serileştirme sorunu (`fail-on-empty-beans=false`) giderildi; `ek_hizmet`, `konaklama`, `odeme` ve `temizlik_kaydi` tabloları sunum için sentetik verilerle dolduruldu ve ekran görüntüleri `README.md` dosyasına eklendi. (20.12.2026)
+- **Backend & Dokümantasyon:** Rezervasyon `misafir_id` eşleştirmesi, iptal yetkisi ve oda güncelleme endpoint'leri düzeltildi; `README.md` ve ekran görüntüleri güncellendi. (21.12.2026)
 
 ---
 

@@ -1,11 +1,10 @@
 package me.otelrezervasyon.controller;
 
 import me.otelrezervasyon.entity.Kullanici;
-import me.otelrezervasyon.repository.KullaniciRepository;
 import me.otelrezervasyon.security.JwtService;
+import me.otelrezervasyon.service.AuthService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.LinkedHashMap;
@@ -15,66 +14,42 @@ import java.util.Map;
 @RequestMapping("/api/auth")
 public class AuthController {
 
-    private final KullaniciRepository kullaniciRepository;
-    private final PasswordEncoder passwordEncoder;
+    private final AuthService authService;
     private final JwtService jwtService;
 
-    public AuthController(KullaniciRepository kullaniciRepository,
-                          PasswordEncoder passwordEncoder,
-                          JwtService jwtService) {
-        this.kullaniciRepository = kullaniciRepository;
-        this.passwordEncoder = passwordEncoder;
+    public AuthController(AuthService authService, JwtService jwtService) {
+        this.authService = authService;
         this.jwtService = jwtService;
     }
 
+    public record GirisIstek(String kullaniciAdi, String sifre) {}
+
     @PostMapping("/register")
-    public ResponseEntity<Map<String, Object>> register(@RequestBody Map<String, String> istek) {
-        String kullaniciAdi = istek.get("kullaniciAdi");
-        String sifre = istek.get("sifre");
-        String rol = istek.getOrDefault("rol", "MISAFIR").toUpperCase();
-
-        if (kullaniciAdi == null || kullaniciAdi.isBlank() || sifre == null || sifre.isBlank()) {
-            throw new RuntimeException("Kullanıcı adı ve şifre boş olamaz.");
-        }
-
-        if (kullaniciRepository.existsByKullaniciAdi(kullaniciAdi)) {
-            throw new RuntimeException("Bu kullanıcı adı zaten alınmış: " + kullaniciAdi);
-        }
-
-        Kullanici kullanici = new Kullanici();
-        kullanici.setKullaniciAdi(kullaniciAdi);
-        kullanici.setSifre(passwordEncoder.encode(sifre));
-        kullanici.setRol(rol);
-
-        kullaniciRepository.save(kullanici);
-
-        String token = jwtService.tokenUret(kullanici.getKullaniciAdi(), kullanici.getRol());
-        Map<String, Object> yanit = new LinkedHashMap<>();
-        yanit.put("mesaj", "Kayıt başarılı.");
-        yanit.put("kullaniciAdi", kullanici.getKullaniciAdi());
-        yanit.put("rol", kullanici.getRol());
-        yanit.put("token", token);
-        return ResponseEntity.status(HttpStatus.CREATED).body(yanit);
+    public ResponseEntity<Map<String, Object>> register(@RequestBody AuthService.KayitIstek istek) {
+        Kullanici kullanici = authService.misafirKaydet(istek);
+        return ResponseEntity.status(HttpStatus.CREATED).body(yanit("Kayıt başarılı.", kullanici));
     }
 
     @PostMapping("/login")
-    public ResponseEntity<Map<String, Object>> login(@RequestBody Map<String, String> istek) {
-        String kullaniciAdi = istek.get("kullaniciAdi");
-        String sifre = istek.get("sifre");
+    public Map<String, Object> login(@RequestBody GirisIstek istek) {
+        return yanit("Giriş başarılı.", authService.girisYap(istek.kullaniciAdi(), istek.sifre()));
+    }
 
-        Kullanici kullanici = kullaniciRepository.findByKullaniciAdi(kullaniciAdi)
-                .orElseThrow(() -> new RuntimeException("Kullanıcı adı veya şifre hatalı."));
+    @PostMapping("/personel-hesabi")
+    public ResponseEntity<Map<String, Object>> personelHesabi(@RequestBody AuthService.PersonelHesapIstek istek) {
+        Kullanici kullanici = authService.personelHesabiAc(istek);
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+                "mesaj", "Hesap açıldı.",
+                "kullaniciAdi", kullanici.getKullaniciAdi(),
+                "rol", kullanici.getRol()));
+    }
 
-        if (!passwordEncoder.matches(sifre, kullanici.getSifre())) {
-            throw new RuntimeException("Kullanıcı adı veya şifre hatalı.");
-        }
-
-        String token = jwtService.tokenUret(kullanici.getKullaniciAdi(), kullanici.getRol());
+    private Map<String, Object> yanit(String mesaj, Kullanici kullanici) {
         Map<String, Object> yanit = new LinkedHashMap<>();
-        yanit.put("mesaj", "Giriş başarılı.");
+        yanit.put("mesaj", mesaj);
         yanit.put("kullaniciAdi", kullanici.getKullaniciAdi());
         yanit.put("rol", kullanici.getRol());
-        yanit.put("token", token);
-        return ResponseEntity.ok(yanit);
+        yanit.put("token", jwtService.tokenUret(kullanici.getKullaniciAdi(), kullanici.getRol()));
+        return yanit;
     }
 }

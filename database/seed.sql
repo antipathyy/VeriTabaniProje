@@ -94,14 +94,14 @@ INSERT INTO personel (ad, soyad, gorev, telefon, ise_giris_tarihi) VALUES
 ('Recep', 'Taş', 'KAT_GOREVLISI', '05426667788', '2024-01-08');
 
 INSERT INTO kullanici (kullanici_adi, sifre, rol, misafir_id, personel_id) VALUES
-('admin', '123456', 'YONETICI', NULL, 1),
-('deniz', '123456', 'RESEPSIYON', NULL, 2),
-('ceren', '123456', 'RESEPSIYON', NULL, 3),
-('hakan1', '123456', 'MISAFIR', 1, NULL),
-('oguz2', '123456', 'MISAFIR', 2, NULL),
-('busra3', '123456', 'MISAFIR', 3, NULL),
-('oguz4', '123456', 'MISAFIR', 4, NULL),
-('ayse5', '123456', 'MISAFIR', 5, NULL);
+('admin', '$2a$10$f8k2dOc1GzfR3uzMkREoQ.yD156hTDXK10sBIicVTQqpzH2aLhKc6', 'YONETICI', NULL, 1),
+('deniz', '$2a$10$f8k2dOc1GzfR3uzMkREoQ.yD156hTDXK10sBIicVTQqpzH2aLhKc6', 'RESEPSIYON', NULL, 2),
+('ceren', '$2a$10$f8k2dOc1GzfR3uzMkREoQ.yD156hTDXK10sBIicVTQqpzH2aLhKc6', 'RESEPSIYON', NULL, 3),
+('hakan1', '$2a$10$f8k2dOc1GzfR3uzMkREoQ.yD156hTDXK10sBIicVTQqpzH2aLhKc6', 'MISAFIR', 1, NULL),
+('oguz2', '$2a$10$f8k2dOc1GzfR3uzMkREoQ.yD156hTDXK10sBIicVTQqpzH2aLhKc6', 'MISAFIR', 2, NULL),
+('busra3', '$2a$10$f8k2dOc1GzfR3uzMkREoQ.yD156hTDXK10sBIicVTQqpzH2aLhKc6', 'MISAFIR', 3, NULL),
+('oguz4', '$2a$10$f8k2dOc1GzfR3uzMkREoQ.yD156hTDXK10sBIicVTQqpzH2aLhKc6', 'MISAFIR', 4, NULL),
+('ayse5', '$2a$10$f8k2dOc1GzfR3uzMkREoQ.yD156hTDXK10sBIicVTQqpzH2aLhKc6', 'MISAFIR', 5, NULL);
 
 INSERT INTO ek_hizmet (hizmet_adi, birim_fiyat) VALUES
 ('Kahvaltı', 350.00),
@@ -230,4 +230,124 @@ INSERT INTO rezervasyon (misafir_id, oda_id, giris_tarihi, cikis_tarihi, kisi_sa
 (36, 8, '2027-01-23', '2027-01-26', 1, 'IPTAL', '2027-01-03 10:46:00'),
 (11, 3, '2027-01-25', '2027-01-29', 1, 'BEKLEMEDE', '2027-01-05 18:58:00'),
 (49, 1, '2027-01-28', '2027-01-29', 2, 'ONAYLI', '2027-01-18 21:48:00'),
-(41, 11, '2027-01-28', '2027-02-01', 3, 'ONAYLI', '2026-12-27 11:31:00');
+(41, 11, '2027-01-28', '2027-02-01', 3, 'ONAYLI', '2026-12-27 11:31:00'),
+(4, 13, '2026-01-12', '2026-01-16', 2, 'TAMAMLANDI', '2026-01-01 20:58:00'),
+(28, 18, '2026-01-13', '2026-01-15', 4, 'TAMAMLANDI', '2026-01-07 13:05:00'),
+(40, 20, '2026-01-13', '2026-01-19', 2, 'TAMAMLANDI', '2026-01-04 13:26:00'),
+(12, 14, '2026-01-18', '2026-01-21', 1, 'TAMAMLANDI', '2026-01-04 21:56:00'),
+(50, 17, '2026-01-23', '2026-01-27', 2, 'TAMAMLANDI', '2026-01-18 14:02:00'),
+(7, 15, '2026-01-24', '2026-01-27', 1, 'TAMAMLANDI', '2025-12-21 15:02:00'),
+(23, 19, '2026-01-27', '2026-02-02', 2, 'TAMAMLANDI', '2025-12-23 22:42:00'),
+(9, 16, '2026-02-03', '2026-02-06', 3, 'TAMAMLANDI', '2026-01-25 15:31:00'),
+(17, 15, '2026-02-17', '2026-02-21', 3, 'TAMAMLANDI', '2026-01-16 08:55:00'),
+(12, 13, '2026-02-20', '2026-02-21', 1, 'TAMAMLANDI', '2026-02-13 20:45:00'),
+(22, 17, '2026-02-21', '2026-02-26', 1, 'TAMAMLANDI', '2026-02-05 22:37:00'),
+(18, 16, '2026-03-03', '2026-03-06', 2, 'TAMAMLANDI', '2026-02-22 10:46:00'),
+(41, 19, '2026-03-04', '2026-03-07', 1, 'TAMAMLANDI', '2026-01-26 14:05:00'),
+(4, 20, '2026-03-04', '2026-03-09', 2, 'TAMAMLANDI', '2026-02-17 15:55:00'),
+(42, 14, '2026-03-12', '2026-03-18', 3, 'TAMAMLANDI', '2026-02-04 09:21:00'),
+(47, 18, '2026-03-14', '2026-03-20', 3, 'IPTAL', '2026-02-17 20:35:00'),
+(1, 19, '2026-04-08', '2026-04-12', 2, 'TAMAMLANDI', '2026-03-31 11:33:00'),
+(3, 16, '2026-04-09', '2026-04-15', 2, 'IPTAL', '2026-04-06 10:39:00'),
+(2, 15, '2026-04-10', '2026-04-12', 3, 'TAMAMLANDI', '2026-04-01 19:22:00'),
+(29, 17, '2026-04-14', '2026-04-17', 2, 'TAMAMLANDI', '2026-03-07 11:20:00'),
+(3, 20, '2026-04-14', '2026-04-19', 2, 'TAMAMLANDI', '2026-04-01 16:31:00'),
+(1, 13, '2026-04-20', '2026-04-26', 3, 'TAMAMLANDI', '2026-03-23 09:24:00'),
+(26, 14, '2026-04-24', '2026-04-26', 3, 'TAMAMLANDI', '2026-04-14 17:15:00'),
+(25, 18, '2026-04-25', '2026-04-26', 2, 'TAMAMLANDI', '2026-04-01 11:13:00'),
+(2, 13, '2026-05-14', '2026-05-19', 2, 'TAMAMLANDI', '2026-04-20 21:00:00'),
+(14, 17, '2026-05-18', '2026-05-19', 2, 'TAMAMLANDI', '2026-05-04 13:29:00'),
+(21, 16, '2026-05-20', '2026-05-26', 2, 'TAMAMLANDI', '2026-04-30 21:55:00'),
+(10, 15, '2026-05-25', '2026-05-26', 2, 'TAMAMLANDI', '2026-04-17 11:42:00'),
+(39, 14, '2026-05-27', '2026-06-02', 3, 'IPTAL', '2026-04-28 13:33:00'),
+(34, 20, '2026-05-27', '2026-05-29', 3, 'TAMAMLANDI', '2026-04-19 17:11:00'),
+(7, 19, '2026-05-30', '2026-06-05', 4, 'TAMAMLANDI', '2026-05-11 12:31:00'),
+(49, 18, '2026-05-31', '2026-06-02', 2, 'TAMAMLANDI', '2026-05-04 15:14:00'),
+(35, 13, '2026-06-26', '2026-06-30', 2, 'TAMAMLANDI', '2026-06-03 09:23:00'),
+(28, 17, '2026-06-26', '2026-07-02', 1, 'TAMAMLANDI', '2026-05-22 22:29:00'),
+(5, 19, '2026-07-06', '2026-07-08', 2, 'TAMAMLANDI', '2026-06-12 11:51:00'),
+(2, 15, '2026-07-08', '2026-07-11', 2, 'IPTAL', '2026-06-07 16:52:00'),
+(24, 16, '2026-07-08', '2026-07-12', 1, 'TAMAMLANDI', '2026-07-04 21:37:00'),
+(10, 14, '2026-07-09', '2026-07-11', 3, 'TAMAMLANDI', '2026-06-25 12:54:00'),
+(3, 18, '2026-07-14', '2026-07-17', 2, 'TAMAMLANDI', '2026-06-13 20:52:00'),
+(25, 20, '2026-07-14', '2026-07-17', 4, 'TAMAMLANDI', '2026-06-09 14:29:00'),
+(14, 14, '2026-07-24', '2026-07-29', 3, 'TAMAMLANDI', '2026-06-30 18:48:00'),
+(44, 15, '2026-07-25', '2026-07-27', 3, 'TAMAMLANDI', '2026-06-17 08:50:00'),
+(27, 13, '2026-07-29', '2026-08-04', 2, 'TAMAMLANDI', '2026-07-25 10:47:00'),
+(3, 20, '2026-08-02', '2026-08-04', 2, 'TAMAMLANDI', '2026-07-17 16:40:00'),
+(34, 16, '2026-08-06', '2026-08-11', 3, 'TAMAMLANDI', '2026-07-03 22:14:00'),
+(7, 18, '2026-08-06', '2026-08-09', 4, 'TAMAMLANDI', '2026-06-27 19:08:00'),
+(13, 19, '2026-08-06', '2026-08-11', 3, 'TAMAMLANDI', '2026-07-12 11:08:00'),
+(49, 17, '2026-08-08', '2026-08-12', 3, 'TAMAMLANDI', '2026-07-14 21:22:00'),
+(19, 17, '2026-09-14', '2026-09-18', 3, 'TAMAMLANDI', '2026-08-10 12:21:00'),
+(2, 15, '2026-09-15', '2026-09-20', 1, 'TAMAMLANDI', '2026-08-13 18:46:00'),
+(15, 16, '2026-09-20', '2026-09-23', 1, 'TAMAMLANDI', '2026-09-06 09:37:00'),
+(10, 20, '2026-09-25', '2026-09-28', 2, 'TAMAMLANDI', '2026-09-01 20:34:00'),
+(14, 13, '2026-09-27', '2026-10-01', 3, 'IPTAL', '2026-09-12 16:28:00'),
+(7, 14, '2026-09-27', '2026-09-29', 1, 'IPTAL', '2026-09-23 09:49:00'),
+(23, 19, '2026-09-29', '2026-10-01', 3, 'TAMAMLANDI', '2026-09-07 12:46:00'),
+(1, 18, '2026-09-30', '2026-10-02', 2, 'TAMAMLANDI', '2026-09-19 08:51:00'),
+(20, 17, '2026-10-16', '2026-10-18', 2, 'TAMAMLANDI', '2026-10-01 15:49:00'),
+(37, 15, '2026-10-22', '2026-10-24', 3, 'TAMAMLANDI', '2026-09-30 20:12:00'),
+(11, 19, '2026-10-26', '2026-10-31', 1, 'TAMAMLANDI', '2026-10-06 12:31:00'),
+(18, 14, '2026-10-30', '2026-11-01', 2, 'TAMAMLANDI', '2026-10-05 20:37:00'),
+(37, 18, '2026-10-30', '2026-11-04', 2, 'TAMAMLANDI', '2026-10-06 17:32:00'),
+(23, 16, '2026-10-31', '2026-11-03', 2, 'TAMAMLANDI', '2026-10-11 14:42:00'),
+(13, 20, '2026-11-04', '2026-11-10', 3, 'TAMAMLANDI', '2026-10-05 15:21:00'),
+(14, 13, '2026-11-05', '2026-11-06', 1, 'TAMAMLANDI', '2026-10-04 09:12:00'),
+(19, 17, '2026-11-25', '2026-11-30', 2, 'TAMAMLANDI', '2026-10-26 12:53:00'),
+(21, 16, '2026-11-28', '2026-11-29', 2, 'TAMAMLANDI', '2026-10-26 13:12:00'),
+(43, 20, '2026-11-29', '2026-12-05', 4, 'TAMAMLANDI', '2026-11-03 22:36:00'),
+(6, 18, '2026-12-08', '2026-12-12', 3, 'TAMAMLANDI', '2026-11-24 16:25:00'),
+(15, 13, '2026-12-09', '2026-12-15', 2, 'ONAYLI', '2026-11-27 19:03:00'),
+(29, 15, '2026-12-15', '2026-12-19', 2, 'BEKLEMEDE', '2026-12-11 12:35:00'),
+(3, 14, '2026-12-17', '2026-12-22', 3, 'BEKLEMEDE', '2026-11-16 19:04:00'),
+(47, 19, '2026-12-19', '2026-12-23', 3, 'ONAYLI', '2026-11-12 12:27:00'),
+(31, 15, '2027-01-03', '2027-01-04', 1, 'ONAYLI', '2026-12-12 10:33:00'),
+(45, 13, '2027-01-05', '2027-01-11', 1, 'BEKLEMEDE', '2026-12-12 11:03:00'),
+(40, 19, '2027-01-09', '2027-01-12', 3, 'ONAYLI', '2026-12-05 22:43:00'),
+(3, 14, '2027-01-10', '2027-01-16', 3, 'ONAYLI', '2026-12-08 18:58:00'),
+(34, 18, '2027-01-13', '2027-01-14', 4, 'ONAYLI', '2026-12-05 18:17:00'),
+(12, 20, '2027-01-13', '2027-01-17', 3, 'BEKLEMEDE', '2026-12-12 16:29:00'),
+(35, 17, '2027-01-19', '2027-01-22', 1, 'ONAYLI', '2026-12-12 15:44:00'),
+(12, 16, '2027-01-22', '2027-01-28', 2, 'ONAYLI', '2026-12-12 14:13:00');
+
+UPDATE rezervasyon SET durum = 'TAMAMLANDI' WHERE durum IN ('ONAYLI', 'BEKLEMEDE') AND cikis_tarihi <= CURDATE();
+
+INSERT INTO konaklama (rezervasyon_id, personel_id, gercek_giris_saati, gercek_cikis_saati, yetiskin_sayisi)
+SELECT id, 2 + MOD(id, 2), TIMESTAMP(giris_tarihi, '14:30:00'), TIMESTAMP(cikis_tarihi, '11:00:00'), kisi_sayisi
+FROM rezervasyon WHERE durum = 'TAMAMLANDI' ORDER BY id;
+
+INSERT INTO konaklama_hizmet (konaklama_id, ek_hizmet_id, adet, toplam_tutar, islem_tarihi)
+SELECT id, 1 + MOD(id, 5), 1 + MOD(id, 3), 0, gercek_giris_saati + INTERVAL 5 HOUR
+FROM konaklama WHERE MOD(id, 4) <> 0;
+
+INSERT INTO odeme (konaklama_id, tutar, odeme_turu, odeme_tarihi)
+SELECT k.id, oda_ucreti_hesapla(o.oda_tipi_id, r.giris_tarihi, r.cikis_tarihi) + COALESCE(h.toplam, 0), IF(MOD(k.id, 3) = 0, 'NAKIT', 'KART'), k.gercek_cikis_saati
+FROM konaklama k
+JOIN rezervasyon r ON r.id = k.rezervasyon_id
+JOIN oda o ON o.id = r.oda_id
+LEFT JOIN (SELECT konaklama_id, SUM(toplam_tutar) AS toplam FROM konaklama_hizmet GROUP BY konaklama_id) h ON h.konaklama_id = k.id;
+
+INSERT INTO temizlik_kaydi (oda_id, personel_id, tarih)
+SELECT r.oda_id, 4 + MOD(k.id, 3), k.gercek_cikis_saati + INTERVAL 2 HOUR
+FROM konaklama k
+JOIN rezervasyon r ON r.id = k.rezervasyon_id;
+
+UPDATE oda SET durum = 'BOS';
+
+INSERT INTO rezervasyon (misafir_id, oda_id, giris_tarihi, cikis_tarihi, kisi_sayisi, durum)
+SELECT o.id, o.id, CURDATE() - INTERVAL 2 DAY, CURDATE(), 2, 'ONAYLI'
+FROM oda o
+WHERE NOT EXISTS (SELECT 1 FROM rezervasyon r WHERE r.oda_id = o.id AND r.durum <> 'IPTAL' AND r.giris_tarihi < CURDATE() + INTERVAL 2 DAY AND r.cikis_tarihi > CURDATE() - INTERVAL 2 DAY)
+ORDER BY o.id LIMIT 3;
+
+INSERT INTO konaklama (rezervasyon_id, personel_id, gercek_giris_saati, yetiskin_sayisi)
+SELECT id, 2, TIMESTAMP(giris_tarihi, '15:00:00'), kisi_sayisi
+FROM rezervasyon WHERE cikis_tarihi = CURDATE() AND durum = 'ONAYLI';
+
+INSERT INTO rezervasyon (misafir_id, oda_id, giris_tarihi, cikis_tarihi, kisi_sayisi, durum)
+SELECT o.id + 20, o.id, CURDATE(), CURDATE() + INTERVAL 2 DAY, 1, 'ONAYLI'
+FROM oda o
+WHERE NOT EXISTS (SELECT 1 FROM rezervasyon r WHERE r.oda_id = o.id AND r.durum <> 'IPTAL' AND r.giris_tarihi < CURDATE() + INTERVAL 2 DAY AND r.cikis_tarihi >= CURDATE())
+ORDER BY o.id LIMIT 4;
