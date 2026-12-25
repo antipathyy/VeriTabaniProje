@@ -103,11 +103,16 @@ public class OdaController {
         odaService.sil(id);
     }
 
+    @GetMapping("/durum-ozeti")
+    public List<Map<String, Object>> durumOzeti() {
+        return odaService.durumOzeti();
+    }
+
     @GetMapping("/bos")
     public List<Map<String, Object>> bosOdalariListele(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate giris,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate cikis,
-            @RequestParam Long odaTipiId) {
+            @RequestParam(required = false) Long odaTipiId) {
         return odaService.bosOdalariListele(giris, cikis, odaTipiId);
     }
 }

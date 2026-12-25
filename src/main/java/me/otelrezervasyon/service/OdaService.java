@@ -59,6 +59,10 @@ public class OdaService {
         odaRepository.deleteById(id);
     }
 
+    public List<Map<String, Object>> durumOzeti() {
+        return jdbcTemplate.queryForList("SELECT * FROM oda_durum_ozeti ORDER BY oda_no");
+    }
+
     public List<Map<String, Object>> bosOdalariListele(LocalDate giris, LocalDate cikis, Long odaTipiId) {
         return jdbcTemplate.queryForList(
                 "CALL bos_oda_listele(?, ?, ?)",
