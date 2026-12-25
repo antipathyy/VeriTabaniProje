@@ -1,456 +1,400 @@
-const SECTIONS = {
-    'odalar': {
-        title: 'Odalar',
-        subtitle: 'Otel odalarının güncel durumları ve oda tipi bilgileri',
-        endpoint: '/api/odalar'
-    },
-    'oda-tipleri': {
-        title: 'Oda Tipleri',
-        subtitle: 'Tanımlı oda kategorileri ve temel fiyatlandırma',
-        endpoint: '/api/oda-tipleri'
-    },
-    'misafirler': {
-        title: 'Misafirler',
-        subtitle: 'Sisteme kayıtlı tüm misafir profilleri',
-        endpoint: '/api/misafirler'
-    },
-    'rezervasyonlar': {
-        title: 'Rezervasyonlar',
-        subtitle: 'Aktif, onaylanan ve geçmiş rezervasyon kayıtları',
-        endpoint: '/api/rezervasyonlar'
-    },
-    'konaklamalar': {
-        title: 'Konaklamalar',
-        subtitle: 'Check-in ve check-out işlemleri',
-        endpoint: '/api/konaklamalar'
-    },
-    'odemeler': {
-        title: 'Ödemeler',
-        subtitle: 'Tamamlanan ödeme kayıtları ve tutarlar',
-        endpoint: '/api/odemeler'
-    },
-    'ek-hizmetler': {
-        title: 'Ek Hizmetler',
-        subtitle: 'Otel tarafından sunulan ekstra hizmetler',
-        endpoint: '/api/ek-hizmetler'
-    },
-    'temizlik-kayitlari': {
-        title: 'Temizlik Kayıtları',
-        subtitle: 'Oda temizlik ve bakım geçmişi',
-        endpoint: '/api/temizlik-kayitlari'
-    }
-};
+const el = id => document.getElementById(id);
+const oturum = () => ({ token: localStorage.getItem("token"), rol: localStorage.getItem("rol"), ad: localStorage.getItem("kullaniciAdi") });
+const personelMi = () => ["RESEPSIYON", "YONETICI"].includes(oturum().rol);
 
-const COLUMN_LABELS = {
-    id: 'ID',
-    odaNo: 'Oda No',
-    odaTipi: 'Oda Tipi',
-    tipAdi: 'Tip Adı',
-    temelFiyat: 'Temel Fiyat',
-    misafir: 'Misafir',
-    oda: 'Oda',
-    girisTarihi: 'Giriş Tarihi',
-    cikisTarihi: 'Çıkış Tarihi',
-    kisiSayisi: 'Kişi Sayısı',
-    olusturmaTarihi: 'Oluşturma Tarihi',
-    tcPasaportNo: 'TC / Pasaport',
-    dogumTarihi: 'Doğum Tarihi',
-    iseGirisTarihi: 'İşe Giriş',
-    kullaniciAdi: 'Kullanıcı Adı',
-    aciklama: 'Açıklama',
-    kat: 'Kat',
-    kapasite: 'Kapasite',
-    durum: 'Durum',
-    rol: 'Rol',
-    ad: 'Ad',
-    soyad: 'Soyad',
-    eposta: 'E-posta',
-    telefon: 'Telefon',
-    tutar: 'Tutar',
-    yontem: 'Ödeme Yöntemi',
-    tarih: 'Tarih'
-};
+let odaTipleri = [];
+let ekHizmetler = [];
+let resepsiyonAktif = "bugun";
+let yonetimAktif = "odalar";
+let yonetimKayitlari = [];
+let duzenlenenId = null;
 
-let currentSection = 'odalar';
-let currentRows = [];
-
-document.addEventListener('DOMContentLoaded', () => {
-    const token = localStorage.getItem('token');
-    if (token) {
-        showApp();
-    } else {
-        showAuth();
-    }
-});
-
-function switchAuthTab(tab) {
-    const tabs = document.querySelectorAll('.auth-tab');
-    tabs.forEach(t => t.classList.remove('active'));
-    hideMessage('auth-mesaj');
-
-    const loginForm = document.getElementById('giris-form');
-    const registerForm = document.getElementById('uye-form');
-
-    if (tab === 'login') {
-        tabs[0]?.classList.add('active');
-        loginForm?.removeAttribute('hidden');
-        registerForm?.setAttribute('hidden', '');
-    } else {
-        tabs[1]?.classList.add('active');
-        loginForm?.setAttribute('hidden', '');
-        registerForm?.removeAttribute('hidden');
-    }
+function temizle(deger) {
+    return String(deger ?? "-").replace(/[&<>"']/g, k => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[k]));
 }
 
-function headers(extra = {}) {
-    const token = localStorage.getItem('token');
-    return {
-        ...(token ? { 'Authorization': 'Bearer ' + token } : {}),
-        ...extra
-    };
+const para = deger => Number(deger || 0).toLocaleString("tr-TR", { style: "currency", currency: "TRY" });
+const tarih = deger => deger ? new Date(deger.length === 10 ? deger + "T00:00:00" : deger).toLocaleDateString("tr-TR") : "-";
+const saat = deger => deger ? new Date(deger).toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" }) : "-";
+
+function gunEkle(gun) {
+    const t = new Date();
+    t.setDate(t.getDate() + gun);
+    return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
 }
 
-async function girisYap(e) {
-    e.preventDefault();
-    hideMessage('auth-mesaj');
+function rozet(durum) {
+    const yesil = ["BOS", "ONAYLI", "TAMAMLANDI"];
+    const kirmizi = ["DOLU", "IPTAL", "BAKIMDA"];
+    const sinif = yesil.includes(durum) ? "ok" : kirmizi.includes(durum) ? "err" : "wait";
+    return `<span class="badge badge-${sinif}">${temizle(durum)}</span>`;
+}
 
-    const kullaniciAdi = document.getElementById('giris-mail')?.value.trim() || '';
-    const sifre = document.getElementById('giris-sifre')?.value || '';
+function tablo(basliklar, satirlar, bos = "Kayıt bulunamadı.") {
+    if (!satirlar.length) return `<div class="alert alert-wait">${bos}</div>`;
+    return `<table><thead><tr>${basliklar.map(b => `<th>${b}</th>`).join("")}</tr></thead>
+        <tbody>${satirlar.map(s => `<tr>${s.map(h => `<td>${h}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
 
+function mesajYaz(metin, hata = false, id = "genel-mesaj") {
+    const kutu = el(id);
+    kutu.hidden = false;
+    kutu.className = `alert ${hata ? "alert-err" : "alert-ok"}`;
+    kutu.textContent = metin;
+    if (id === "genel-mesaj") kutu.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+async function api(yol, metot = "GET", govde) {
+    const basliklar = {};
+    if (oturum().token) basliklar.Authorization = `Bearer ${oturum().token}`;
+    if (govde) basliklar["Content-Type"] = "application/json";
+
+    const yanit = await fetch("/api" + yol, { method: metot, headers: basliklar, body: govde && JSON.stringify(govde) })
+        .catch(() => { throw new Error("Sunucuya ulaşılamadı."); });
+    const metin = await yanit.text();
+    const veri = metin ? JSON.parse(metin) : null;
+
+    if (yanit.status === 401 && oturum().token) cikisYap();
+    if (!yanit.ok) throw new Error(veri?.mesaj || `İşlem başarısız (${yanit.status}).`);
+    return veri;
+}
+
+async function calistir(islem, basari) {
     try {
-        const res = await fetch('/api/auth/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ kullaniciAdi, sifre })
-        });
-        const data = await res.json().catch(() => ({}));
-
-        if (!res.ok) {
-            showMessage('auth-mesaj', data.mesaj || data.message || 'Giriş başarısız.', 'error');
-            return;
-        }
-
-        saveSession(data);
-        if (typeof modalKapat === 'function') modalKapat();
-        showApp();
-    } catch {
-        showMessage('auth-mesaj', 'Sunucuya bağlanılamadı.', 'error');
+        await islem();
+        if (basari) mesajYaz(basari);
+    } catch (hata) {
+        mesajYaz(hata.message, true);
     }
 }
 
-async function uyeOl(e) {
-    e.preventDefault();
-    hideMessage('auth-mesaj');
+function modalAc() {
+    authSekme("giris");
+    el("auth-modal").hidden = false;
+}
 
-    const payload = {
-        kullaniciAdi: document.getElementById('uye-kullanici')?.value.trim() || '',
-        sifre: document.getElementById('uye-sifre')?.value || '',
-        ad: document.getElementById('uye-ad')?.value.trim() || '',
-        soyad: document.getElementById('uye-soyad')?.value.trim() || '',
-        tcPasaportNo: document.getElementById('uye-tc-pasaport')?.value.trim() || '',
-        eposta: (document.getElementById('uye-mail')?.value.trim() || '').toLowerCase(),
-        telefon: document.getElementById('uye-telefon')?.value.trim() || null,
-        dogumTarihi: document.getElementById('uye-dogum-tarihi')?.value || null
-    };
+function modalKapat() {
+    el("auth-modal").hidden = true;
+}
 
-    if (!payload.kullaniciAdi || !payload.sifre || !payload.ad || !payload.soyad
-        || !payload.tcPasaportNo || !payload.eposta || !payload.dogumTarihi) {
-        showMessage('auth-mesaj', 'Ad, soyad, TC/pasaport no, e-posta, doğum tarihi ve şifre zorunludur.', 'error');
-        return;
-    }
+function authSekme(sekme) {
+    el("tab-giris").classList.toggle("aktif", sekme === "giris");
+    el("tab-uye").classList.toggle("aktif", sekme === "uye");
+    el("giris-form").hidden = sekme !== "giris";
+    el("uye-form").hidden = sekme !== "uye";
+    el("auth-mesaj").hidden = true;
+}
 
+async function oturumAc(olay, yol) {
+    olay.preventDefault();
     try {
-        const res = await fetch('/api/auth/register', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-        });
-        const data = await res.json().catch(() => ({}));
-
-        if (!res.ok) {
-            showMessage('auth-mesaj', data.mesaj || data.message || 'Kayıt başarısız.', 'error');
-            return;
-        }
-
-        saveSession(data);
-        document.getElementById('uye-form')?.reset();
-        if (typeof modalKapat === 'function') modalKapat();
-        showApp();
-    } catch {
-        showMessage('auth-mesaj', 'Sunucuya bağlanılamadı.', 'error');
+        const veri = await api(yol, "POST", Object.fromEntries(new FormData(olay.target)));
+        localStorage.setItem("token", veri.token);
+        localStorage.setItem("rol", veri.rol);
+        localStorage.setItem("kullaniciAdi", veri.kullaniciAdi);
+        olay.target.reset();
+        modalKapat();
+        await ekraniKur();
+    } catch (hata) {
+        mesajYaz(hata.message, true, "auth-mesaj");
     }
 }
 
-function saveSession(data) {
-    if (data.token) localStorage.setItem('token', data.token);
-    if (data.kullaniciAdi) localStorage.setItem('kullaniciAdi', data.kullaniciAdi);
-    if (data.rol) localStorage.setItem('rol', data.rol);
+const girisYap = olay => oturumAc(olay, "/auth/login");
+const uyeOl = olay => oturumAc(olay, "/auth/register");
+
+function cikisYap() {
+    ["token", "rol", "kullaniciAdi"].forEach(a => localStorage.removeItem(a));
+    ekraniKur();
 }
 
-function logout() {
-    localStorage.removeItem('token');
-    localStorage.removeItem('kullaniciAdi');
-    localStorage.removeItem('rol');
-    showAuth();
-}
+async function ekraniKur() {
+    const { token, rol, ad } = oturum();
+    el("oturum-etiket").textContent = token ? `${ad} (${rol})` : "Ziyaretçi";
+    el("giris-ac-btn").hidden = Boolean(token);
+    el("cikis-btn").hidden = !token;
+    document.querySelectorAll("[data-rol]").forEach(e => e.hidden = !token || !e.dataset.rol.split(" ").includes(rol));
+    el("oda-sonuc").innerHTML = "";
 
-function showAuth() {
-    document.getElementById('auth-screen')?.classList.remove('hidden');
-    document.getElementById('app-screen')?.classList.add('hidden');
-}
-
-function showApp() {
-    document.getElementById('auth-screen')?.classList.add('hidden');
-    document.getElementById('app-screen')?.classList.remove('hidden');
-
-    const user = localStorage.getItem('kullaniciAdi') || 'Kullanıcı';
-    const rol = localStorage.getItem('rol') || '';
-
-    const userNameEl = document.getElementById('user-name');
-    const userRoleEl = document.getElementById('user-role');
-    const userAvatarEl = document.getElementById('user-avatar');
-
-    if (userNameEl) userNameEl.textContent = user;
-    if (userRoleEl) userRoleEl.textContent = rol;
-    if (userAvatarEl) userAvatarEl.textContent = user.charAt(0).toUpperCase();
-
-    loadStats();
-    const firstBtn = document.querySelector('.nav-item');
-    loadSection('odalar', firstBtn);
-}
-
-async function fetchWithAuth(url) {
-    return fetch(url, {
-        headers: headers()
+    await calistir(async () => {
+        await tipleriYukle();
+        if (rol === "MISAFIR") await benimYukle();
+        if (personelMi()) {
+            const [misafirler, hizmetler] = await Promise.all([api("/misafirler"), api("/ek-hizmetler")]);
+            ekHizmetler = hizmetler;
+            el("ara-misafir").innerHTML = misafirler.map(m => `<option value="${m.id}">${temizle(m.ad)} ${temizle(m.soyad)}</option>`).join("");
+            await resepsiyonYukle();
+        }
+        if (rol === "YONETICI") await yonetimSekme(yonetimAktif);
     });
 }
 
-async function loadStats() {
-    const endpoints = [
-        { id: 'stat-odalar', url: '/api/odalar' },
-        { id: 'stat-misafirler', url: '/api/misafirler' },
-        { id: 'stat-rezervasyonlar', url: '/api/rezervasyonlar' },
-        { id: 'stat-odemeler', url: '/api/odemeler' }
-    ];
+async function tipleriYukle() {
+    odaTipleri = await api("/oda-tipleri");
+    el("ara-tip").innerHTML = `<option value="">Tümü</option>` + odaTipleri.map(t => `<option value="${t.id}">${temizle(t.tipAdi)}</option>`).join("");
+}
 
-    for (const item of endpoints) {
-        const el = document.getElementById(item.id);
-        if (!el) continue;
-        try {
-            const res = await fetchWithAuth(item.url);
-            if (res.ok) {
-                const data = await res.json();
-                el.textContent = Array.isArray(data) ? data.length : '—';
+function odaAra(olay) {
+    olay?.preventDefault();
+    return calistir(async () => {
+        const tip = el("ara-tip").value;
+        const kisi = Number(el("ara-kisi").value);
+        const odalar = (await api(`/odalar/bos?giris=${el("ara-giris").value}&cikis=${el("ara-cikis").value}${tip ? `&odaTipiId=${tip}` : ""}`))
+            .filter(o => o.kapasite >= kisi);
+        el("oda-sonuc").innerHTML = odalar.map(o => `
+            <article class="room-card">
+                <h4>Oda ${temizle(o.oda_no)}</h4>
+                <div class="room-meta">
+                    <span>${temizle(o.tip_adi)}, ${o.kat}. kat</span>
+                    <span>En fazla ${o.kapasite} kişi</span>
+                    <strong>Toplam ${para(o.toplam_ucret)}</strong>
+                </div>
+                <button type="button" class="btn-bosalt" onclick="rezerveEt(${o.oda_id})">Rezerve Et</button>
+            </article>`).join("") || `<div class="alert alert-wait">Bu tarihlerde uygun oda yok.</div>`;
+    });
+}
+
+function rezerveEt(odaId) {
+    if (!oturum().token) return modalAc();
+    return calistir(async () => {
+        const rezervasyon = await api("/rezervasyonlar", "POST", {
+            odaId,
+            misafirId: personelMi() ? Number(el("ara-misafir").value) : null,
+            girisTarihi: el("ara-giris").value,
+            cikisTarihi: el("ara-cikis").value,
+            kisiSayisi: Number(el("ara-kisi").value),
+            kartNo: personelMi() ? null : el("ara-kart").value
+        });
+        el("ara-kart").value = "";
+        await odaAra();
+        await (personelMi() ? resepsiyonYukle() : benimYukle());
+        mesajYaz(`Rezervasyon oluşturuldu: ${rezervasyon.durum}`);
+    });
+}
+
+async function benimYukle() {
+    const [rezervasyonlar, konaklamalar] = await Promise.all([api("/rezervasyonlar/benim"), api("/konaklamalar/benim")]);
+    const girisYapilan = konaklamalar.map(k => k.rezervasyon.id);
+    el("benim-rezervasyonlar").innerHTML = tablo(["Oda", "Giriş", "Çıkış", "Kişi", "Durum", ""],
+        rezervasyonlar.map(r => [temizle(r.oda.odaNo), tarih(r.girisTarihi), tarih(r.cikisTarihi), r.kisiSayisi, rozet(r.durum),
+            ["BEKLEMEDE", "ONAYLI"].includes(r.durum) && !girisYapilan.includes(r.id) ? `<button class="btn-danger" onclick="rezervasyonIptal(${r.id})">İptal Et</button>` : ""]),
+        "Henüz rezervasyonun yok.");
+    el("benim-konaklamalar").innerHTML = tablo(["Oda", "Giriş", "Çıkış"],
+        konaklamalar.map(k => [temizle(k.rezervasyon.oda.odaNo), saat(k.gercekGirisSaati), k.gercekCikisSaati ? saat(k.gercekCikisSaati) : "Devam ediyor"]),
+        "Henüz konaklaman yok.");
+}
+
+function rezervasyonIptal(id) {
+    if (!confirm("Rezervasyon iptal edilsin mi?")) return;
+    return calistir(async () => {
+        await api(`/rezervasyonlar/${id}/iptal`, "PATCH");
+        await (personelMi() ? resepsiyonYukle() : benimYukle());
+    }, "Rezervasyon iptal edildi.");
+}
+
+function resepsiyonSekme(sekme) {
+    resepsiyonAktif = sekme;
+    return calistir(resepsiyonYukle);
+}
+
+async function resepsiyonYukle() {
+    document.querySelectorAll("#resepsiyon-sekmeler .tab-btn").forEach(b => b.classList.toggle("aktif", b.dataset.sekme === resepsiyonAktif));
+    el("hesap-kutusu").hidden = true;
+    el("resepsiyon-icerik").innerHTML = await resepsiyonEkranlari[resepsiyonAktif]();
+}
+
+const resepsiyonEkranlari = {
+    async bugun() {
+        const liste = await api("/konaklamalar/bugun");
+        return tablo(["İşlem", "Misafir", "Telefon", "Oda", "Tarih", "Durum", ""], liste.map(b => {
+            let islem = "";
+            if (b.hareket === "GIRIS" && !b.konaklama_id && b.durum === "ONAYLI") islem = `<button class="btn-bosalt" onclick="checkIn(${b.rezervasyon_id})">Check-in</button>`;
+            if (b.hareket === "GIRIS" && b.durum === "BEKLEMEDE") islem = `<button class="btn-outline" onclick="rezervasyonOnayla(${b.rezervasyon_id})">Onayla</button>`;
+            if (b.hareket === "CIKIS" && b.konaklama_id && !b.gercek_cikis_saati) islem = `<button class="btn-bosalt" onclick="resepsiyonSekme('aktif')">Hesaba Git</button>`;
+            return [b.hareket === "GIRIS" ? "Giriş" : "Çıkış", `${temizle(b.ad)} ${temizle(b.soyad)}`, temizle(b.telefon), temizle(b.oda_no),
+                `${tarih(b.giris_tarihi)} - ${tarih(b.cikis_tarihi)}`, rozet(b.durum), islem];
+        }), "Bugün giriş veya çıkış yok.");
+    },
+    async aktif() {
+        const liste = await api("/konaklamalar?aktif=true");
+        const secenekler = ekHizmetler.map(h => `<option value="${h.id}">${temizle(h.hizmetAdi)} (${para(h.birimFiyat)})</option>`).join("");
+        return tablo(["Misafir", "Oda", "Giriş", "Ek Hizmet", "Çıkış"], liste.map(k => [
+            `${temizle(k.rezervasyon.misafir.ad)} ${temizle(k.rezervasyon.misafir.soyad)}`, temizle(k.rezervasyon.oda.odaNo), saat(k.gercekGirisSaati),
+            `<div class="actions"><select class="f-input" id="hizmet-${k.id}" aria-label="Ek hizmet">${secenekler}</select>
+                <input class="f-input" type="number" id="adet-${k.id}" value="1" min="1" aria-label="Adet" />
+                <button class="btn-outline" onclick="hizmetEkle(${k.id})">Ekle</button></div>`,
+            `<div class="actions"><button class="btn-outline" onclick="hesapGoster(${k.id})">Hesap</button>
+                <select class="f-input" id="odeme-${k.id}" aria-label="Ödeme türü"><option value="KART">Kart</option><option value="NAKIT">Nakit</option></select>
+                <button class="btn-danger" onclick="checkOut(${k.id})">Check-out</button></div>`
+        ]), "Şu an otelde konaklayan yok.");
+    },
+    async rezervasyon() {
+        const [liste, aktifler] = await Promise.all([api("/rezervasyonlar"), api("/konaklamalar?aktif=true")]);
+        const oteldekiler = aktifler.map(k => k.rezervasyon.id);
+        const bugun = gunEkle(0);
+        return tablo(["No", "Misafir", "Oda", "Giriş", "Çıkış", "Durum", ""], liste.map(r => {
+            const butonlar = [];
+            if (r.durum === "BEKLEMEDE") butonlar.push(`<button class="btn-outline" onclick="rezervasyonOnayla(${r.id})">Onayla</button>`);
+            if (!oteldekiler.includes(r.id)) {
+                if (r.durum === "ONAYLI" && r.girisTarihi <= bugun && r.cikisTarihi > bugun) butonlar.push(`<button class="btn-bosalt" onclick="checkIn(${r.id})">Check-in</button>`);
+                if (["BEKLEMEDE", "ONAYLI"].includes(r.durum)) butonlar.push(`<button class="btn-danger" onclick="rezervasyonIptal(${r.id})">İptal</button>`);
             }
-        } catch {
-            el.textContent = '—';
-        }
+            return [r.id, `${temizle(r.misafir.ad)} ${temizle(r.misafir.soyad)}`, temizle(r.oda.odaNo), tarih(r.girisTarihi), tarih(r.cikisTarihi), rozet(r.durum), `<div class="actions">${butonlar.join("")}</div>`];
+        }));
+    },
+    async oda() {
+        const [liste, personeller] = await Promise.all([api("/odalar/durum-ozeti"), api("/personeller")]);
+        const secenekler = personeller.filter(p => p.gorev === "KAT_GOREVLISI").map(p => `<option value="${p.id}">${temizle(p.ad)} ${temizle(p.soyad)}</option>`).join("");
+        return tablo(["Oda", "Kat", "Tip", "Durum", "Son Temizlik", ""], liste.map(o => [
+            temizle(o.oda_no), o.kat, temizle(o.tip_adi), rozet(o.durum), saat(o.son_temizlik_tarihi),
+            o.durum === "TEMIZLENIYOR" ? `<div class="actions"><select class="f-input" id="temizlik-${o.oda_id}" aria-label="Kat görevlisi">${secenekler}</select>
+                <button class="btn-bosalt" onclick="temizlikBitir(${o.oda_id})">Temizlendi</button></div>` : ""
+        ]));
     }
+};
+
+const checkIn = id => calistir(async () => {
+    await api(`/konaklamalar/check-in?rezervasyonId=${id}`, "POST");
+    await resepsiyonYukle();
+}, "Check-in yapıldı, oda DOLU durumuna geçti.");
+
+const rezervasyonOnayla = id => calistir(async () => {
+    await api(`/rezervasyonlar/${id}/onayla`, "PATCH");
+    await resepsiyonYukle();
+}, "Rezervasyon onaylandı.");
+
+const hizmetEkle = id => calistir(async () => {
+    await api("/konaklama-hizmetleri", "POST", { konaklama: { id }, ekHizmet: { id: Number(el(`hizmet-${id}`).value) }, adet: Number(el(`adet-${id}`).value) });
+    await hesapGoster(id);
+}, "Ek hizmet hesaba eklendi.");
+
+const hesapGoster = id => calistir(async () => {
+    const t = await api(`/konaklamalar/${id}/tutar`);
+    el("hesap-kutusu").hidden = false;
+    el("hesap-kutusu").textContent = `Konaklama ${id}: oda ${para(t.oda_tutari)}, ek hizmet ${para(t.hizmet_tutari)}, toplam ${para(t.toplam_tutar)}, ödenen ${para(t.odenen)}`;
+});
+
+const checkOut = id => calistir(async () => {
+    const t = await api(`/konaklamalar/${id}/tutar`);
+    if (!confirm(`Kalan ${para(Math.max(t.toplam_tutar - t.odenen, 0))} tahsil edilip çıkış yapılsın mı?`)) return;
+    const sonuc = await api(`/konaklamalar/${id}/check-out?odemeTuru=${el(`odeme-${id}`).value}`, "POST");
+    await resepsiyonYukle();
+    mesajYaz(`Check-out tamamlandı. Alınan ödeme: ${para(sonuc.alinan_odeme)}`);
+});
+
+const temizlikBitir = id => calistir(async () => {
+    await api("/temizlik-kayitlari", "POST", { oda: { id }, personel: { id: Number(el(`temizlik-${id}`).value) }, durum: "TAMAMLANDI" });
+    await resepsiyonYukle();
+}, "Temizlik kaydedildi, oda BOS durumuna geçti.");
+
+const tipSecenekleri = () => odaTipleri.map(t => [t.id, t.tipAdi]);
+const yonetimTanimlari = {
+    "odalar": { baslik: "Odalar", alanlar: [
+        { ad: "odaNo", etiket: "Oda No" }, { ad: "kat", etiket: "Kat", tur: "number" },
+        { ad: "odaTipi", etiket: "Oda Tipi", secenek: tipSecenekleri, iliski: "tipAdi" },
+        { ad: "durum", etiket: "Durum", secenek: () => ["BOS", "DOLU", "TEMIZLENIYOR", "BAKIMDA"].map(d => [d, d]) }] },
+    "oda-tipleri": { baslik: "Oda Tipleri", alanlar: [
+        { ad: "tipAdi", etiket: "Tip Adı" }, { ad: "kapasite", etiket: "Kapasite", tur: "number" },
+        { ad: "aciklama", etiket: "Açıklama", bosOlabilir: true }, { ad: "temelFiyat", etiket: "Temel Fiyat", tur: "number", para: true }] },
+    "sezon-fiyatlari": { baslik: "Sezon Fiyatları", alanlar: [
+        { ad: "odaTipi", etiket: "Oda Tipi", secenek: tipSecenekleri, iliski: "tipAdi" },
+        { ad: "baslangic", etiket: "Başlangıç", tur: "date" }, { ad: "bitis", etiket: "Bitiş", tur: "date" },
+        { ad: "gecelikFiyat", etiket: "Gecelik Fiyat", tur: "number", para: true }] },
+    "ek-hizmetler": { baslik: "Ek Hizmetler", alanlar: [
+        { ad: "hizmetAdi", etiket: "Hizmet Adı" }, { ad: "birimFiyat", etiket: "Birim Fiyat", tur: "number", para: true }] },
+    "personeller": { baslik: "Personel", alanlar: [
+        { ad: "ad", etiket: "Ad" }, { ad: "soyad", etiket: "Soyad" },
+        { ad: "gorev", etiket: "Görev", secenek: () => ["RESEPSIYON", "KAT_GOREVLISI", "YONETICI"].map(g => [g, g]) },
+        { ad: "telefon", etiket: "Telefon", bosOlabilir: true }, { ad: "iseGirisTarihi", etiket: "İşe Giriş", tur: "date" }] }
+};
+
+function yonetimSekme(sekme) {
+    yonetimAktif = sekme;
+    el("yonetim-sekmeler").innerHTML = Object.entries(yonetimTanimlari)
+        .map(([k, t]) => `<button type="button" class="tab-btn ${k === sekme ? "aktif" : ""}" onclick="yonetimSekme('${k}')">${t.baslik}</button>`).join("");
+    return calistir(yonetimYukle);
 }
 
-async function loadSection(sectionKey, btnElement) {
-    currentSection = sectionKey;
-    const config = SECTIONS[sectionKey];
-    if (!config) return;
-
-    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-    if (btnElement) btnElement.classList.add('active');
-
-    const titleEl = document.getElementById('page-title');
-    const subtitleEl = document.getElementById('page-subtitle');
-    const searchEl = document.getElementById('search-input');
-    if (titleEl) titleEl.textContent = config.title;
-    if (subtitleEl) subtitleEl.textContent = config.subtitle;
-    if (searchEl) searchEl.value = '';
-    hideMessage('app-message');
-
-    const thead = document.getElementById('table-head');
-    const tbody = document.getElementById('table-body');
-    if (thead) thead.innerHTML = '';
-    if (tbody) tbody.innerHTML = '<tr><td class="empty">Veriler yükleniyor...</td></tr>';
-
-    try {
-        const res = await fetchWithAuth(config.endpoint);
-
-        if (res.status === 401 || res.status === 403) {
-            logout();
-            showMessage('auth-mesaj', 'Oturum süresi doldu, lütfen tekrar giriş yapın.', 'error');
-            return;
-        }
-
-        if (!res.ok) {
-            const errData = await res.json().catch(() => ({}));
-            currentRows = [];
-            if (tbody) tbody.innerHTML = '<tr><td class="empty">Veriler alınamadı.</td></tr>';
-            showMessage('app-message', errData.mesaj || 'İstek başarısız oldu.', 'error');
-            return;
-        }
-
-        const data = await res.json();
-        currentRows = Array.isArray(data) ? data : [];
-        renderTable(currentRows);
-    } catch {
-        currentRows = [];
-        if (tbody) tbody.innerHTML = '<tr><td class="empty">Sunucuya bağlanılamadı.</td></tr>';
-        showMessage('app-message', 'Sunucuya bağlanılamadı.', 'error');
-    }
+async function yonetimYukle() {
+    const { alanlar } = yonetimTanimlari[yonetimAktif];
+    yonetimKayitlari = await api("/" + yonetimAktif);
+    formuDoldur();
+    el("yonetim-liste").innerHTML = tablo([...alanlar.map(a => a.etiket), ""], yonetimKayitlari.map(k => [
+        ...alanlar.map(a => a.iliski ? temizle(k[a.ad]?.[a.iliski]) : a.para ? para(k[a.ad]) : a.tur === "date" ? tarih(k[a.ad]) : a.ad === "durum" ? rozet(k.durum) : temizle(k[a.ad])),
+        `<div class="actions"><button class="btn-outline" onclick="formuDoldur(${k.id})">Düzenle</button>
+            ${yonetimAktif === "personeller" && k.gorev !== "KAT_GOREVLISI" ? `<button class="btn-outline" onclick="hesapAc(${k.id})">Hesap Aç</button>` : ""}
+            <button class="btn-danger" onclick="kayitSil(${k.id})">Sil</button></div>`
+    ]));
 }
 
-function refreshCurrentSection() {
-    loadStats();
-    const activeBtn = document.querySelector('.nav-item.active');
-    loadSection(currentSection, activeBtn);
+function formuDoldur(id = null) {
+    duzenlenenId = id;
+    const kayit = yonetimKayitlari.find(k => k.id === id) || {};
+    el("yonetim-form").innerHTML = yonetimTanimlari[yonetimAktif].alanlar.map(a => {
+        const deger = a.iliski ? kayit[a.ad]?.id : kayit[a.ad];
+        const girdi = a.secenek
+            ? `<select class="f-input" name="${a.ad}">${a.secenek().map(([d, m]) => `<option value="${temizle(d)}" ${d === deger ? "selected" : ""}>${temizle(m)}</option>`).join("")}</select>`
+            : `<input class="f-input" name="${a.ad}" type="${a.tur || "text"}" ${a.para ? 'step="0.01"' : ""} value="${deger == null ? "" : temizle(deger)}" ${a.bosOlabilir ? "" : "required"} />`;
+        return `<label class="f-label">${a.etiket} ${girdi}</label>`;
+    }).join("") + `<button type="submit" class="btn-primary">${id ? "Güncelle" : "Ekle"}</button>`
+        + (id ? `<button type="button" class="btn-outline" onclick="formuDoldur()">Vazgeç</button>` : "");
+    if (id) el("yonetim-form").scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
-function filterTable() {
-    const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
-    if (!query) {
-        renderTable(currentRows);
-        return;
-    }
-
-    const filtered = currentRows.filter(row =>
-        Object.values(row).some(val =>
-            String(formatPlainValue(val)).toLowerCase().includes(query)
-        )
-    );
-    renderTable(filtered);
+function kayitKaydet(olay) {
+    olay.preventDefault();
+    const form = Object.fromEntries(new FormData(olay.target));
+    yonetimTanimlari[yonetimAktif].alanlar.filter(a => a.iliski).forEach(a => form[a.ad] = { id: Number(form[a.ad]) });
+    return calistir(async () => {
+        await api(`/${yonetimAktif}${duzenlenenId ? "/" + duzenlenenId : ""}`, duzenlenenId ? "PUT" : "POST", form);
+        if (yonetimAktif === "oda-tipleri") await tipleriYukle();
+        if (yonetimAktif === "ek-hizmetler") ekHizmetler = await api("/ek-hizmetler");
+        await yonetimYukle();
+        await resepsiyonYukle();
+    }, "Kayıt kaydedildi.");
 }
 
-function formatColumnName(col) {
-    if (COLUMN_LABELS[col]) return COLUMN_LABELS[col];
-    return col
-        .replace(/([A-Z])/g, ' $1')
-        .replace(/^./, s => s.toUpperCase());
+function kayitSil(id) {
+    if (!confirm("Kayıt silinsin mi?")) return;
+    return calistir(async () => {
+        await api(`/${yonetimAktif}/${id}`, "DELETE");
+        if (yonetimAktif === "oda-tipleri") await tipleriYukle();
+        await yonetimYukle();
+    }, "Kayıt silindi.");
 }
 
-function renderTable(rows) {
-    const thead = document.getElementById('table-head');
-    const tbody = document.getElementById('table-body');
-    const countEl = document.getElementById('record-count');
-    if (countEl) countEl.textContent = `${rows.length} kayıt listeleniyor`;
-
-    if (!thead || !tbody) return;
-
-    if (!rows.length) {
-        thead.innerHTML = '';
-        tbody.innerHTML = '<tr><td class="empty">Gösterilecek kayıt bulunamadı.</td></tr>';
-        return;
-    }
-
-    const columns = Object.keys(rows[0]);
-    thead.innerHTML = '<tr>' + columns.map(col => `<th>${formatColumnName(col)}</th>`).join('') + '</tr>';
-
-    tbody.innerHTML = rows.map(row => {
-        const cells = columns.map(col => `<td>${formatCell(col, row[col])}</td>`).join('');
-        return `<tr>${cells}</tr>`;
-    }).join('');
+function hesapAc(personelId) {
+    const kullaniciAdi = prompt("Kullanıcı adı:");
+    const sifre = kullaniciAdi && prompt("Şifre:");
+    if (!sifre) return;
+    return calistir(() => api("/auth/personel-hesabi", "POST", { personelId, kullaniciAdi, sifre }), "Personel hesabı açıldı.");
 }
 
-function formatPlainValue(val) {
-    if (val === null || val === undefined) return '';
-    if (typeof val === 'object') {
-        if (val.ad && val.soyad) return `${val.ad} ${val.soyad}`;
-        if (val.ad) return val.ad;
-        if (val.odaNo) return val.odaNo;
-        if (val.tipAdi) return val.tipAdi;
-        if (val.id !== undefined) return `#${val.id}`;
-        return JSON.stringify(val);
-    }
-    return String(val);
+function raporGetir(olay) {
+    olay.preventDefault();
+    return calistir(async () => {
+        const [yil, ay] = el("rapor-ay").value.split("-").map(Number);
+        const satirlar = await api(`/raporlar/aylik?yil=${yil}&ay=${ay}`);
+        el("rapor-icerik").innerHTML = tablo(["Oda Tipi", "Oda Sayısı", "Satılan Gece", "Doluluk", "Gelir"],
+            satirlar.map(s => [temizle(s.tip_adi), s.oda_sayisi, s.satilan_gece, `%${s.doluluk_orani ?? 0}`, para(s.gelir)]))
+            + `<div class="grafik"><strong>Doluluk oranı</strong>${satirlar.map(s => `
+                <div class="grafik-satir"><span>${temizle(s.tip_adi)}</span>
+                    <div class="grafik-yol"><div class="grafik-bar" style="width:${Math.min(s.doluluk_orani || 0, 100)}%"></div></div>
+                    <span>%${s.doluluk_orani ?? 0}, ${para(s.gelir)}</span></div>`).join("")}</div>`;
+    });
 }
 
-function formatCell(col, val) {
-    if (val === null || val === undefined) return '<span style="color:#52525b">—</span>';
+const logGetir = () => calistir(async () => {
+    const liste = await api("/raporlar/islem-log");
+    el("rapor-icerik").innerHTML = tablo(["Tarih", "Kullanıcı", "Tablo", "Kayıt", "İşlem", "Eski", "Yeni"],
+        liste.map(l => [saat(l.islem_tarihi), temizle(l.kullanici_adi), temizle(l.tablo_adi), l.kayit_id, temizle(l.islem_turu),
+            `<div class="log-deger">${temizle(l.eski_deger)}</div>`, `<div class="log-deger">${temizle(l.yeni_deger)}</div>`]));
+});
 
-    if (typeof val === 'object') {
-        if (val.ad && val.soyad) return `${val.ad} ${val.soyad}`;
-        if (val.ad) return val.ad;
-        if (val.odaNo) return `Oda ${val.odaNo}`;
-        if (val.tipAdi) return val.tipAdi;
-        if (val.id !== undefined) return `#${val.id}`;
-        return JSON.stringify(val);
-    }
-
-    const str = String(val);
-    const upper = str.toUpperCase();
-
-    if (col.toLowerCase().includes('durum') || col.toLowerCase().includes('rol')) {
-        let dotClass = 'dot-blue';
-        if (['BOS', 'AKTIF', 'ONAYLI', 'ONAYLANDI', 'TAMAMLANDI', 'TEMIZ', 'ODENDI'].includes(upper)) {
-            dotClass = 'dot-green';
-        } else if (['BEKLEMEDE', 'BEKLIYOR', 'TEMIZLENIYOR', 'BAKIMDA', 'PERSONEL'].includes(upper)) {
-            dotClass = 'dot-yellow';
-        } else if (['DOLU', 'IPTAL', 'KIRLI', 'PASIF'].includes(upper)) {
-            dotClass = 'dot-red';
-        }
-        return `<span class="status-badge"><span class="status-dot ${dotClass}"></span>${str}</span>`;
-    }
-
-    if (/^\d{4}-\d{2}-\d{2}T/.test(str)) {
-        const d = new Date(str);
-        if (!isNaN(d)) {
-            return d.toLocaleString('tr-TR', {
-                day: '2-digit',
-                month: 'short',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit'
-            });
-        }
-    }
-
-    if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
-        const d = new Date(str + 'T00:00:00');
-        if (!isNaN(d)) {
-            return d.toLocaleDateString('tr-TR', {
-                day: '2-digit',
-                month: 'short',
-                year: 'numeric'
-            });
-        }
-    }
-
-    return str;
-}
-
-function showMessage(elementId, text, type) {
-    const el = document.getElementById(elementId);
-    if (!el) return;
-    el.textContent = text;
-    el.removeAttribute('hidden');
-    el.className = `message ${type}`;
-}
-
-function hideMessage(elementId) {
-    const el = document.getElementById(elementId);
-    if (!el) return;
-    el.setAttribute('hidden', '');
-    el.className = 'message hidden';
-}
-
-function mesajYaz(elementId, text, type) {
-    showMessage(elementId, text, type === 'ok' ? 'success' : 'error');
-}
-
-async function rezervasyonIptal(rezId) {
-    const methodSirasi = ['PATCH', 'PUT', 'DELETE'];
-    let sonHata = 'İptal işlemi başarısız.';
-
-    for (const method of methodSirasi) {
-        const url = method === 'DELETE'
-            ? `/api/rezervasyonlar/${rezId}`
-            : `/api/rezervasyonlar/${rezId}/iptal`;
-
-        try {
-            const res = await fetch(url, {
-                method,
-                headers: headers()
-            });
-
-            const rawText = await res.text().catch(() => '');
-            let data = {};
-            try { data = rawText ? JSON.parse(rawText) : {}; } catch (_) { data = {}; }
-
-            if (res.ok) {
-                mesajYaz('
+document.addEventListener("DOMContentLoaded", () => {
+    el("ara-giris").value = gunEkle(1);
+    el("ara-cikis").value = gunEkle(3);
+    el("ara-giris").min = gunEkle(0);
+    el("rapor-ay").value = gunEkle(0).slice(0, 7);
+    ekraniKur();
+});

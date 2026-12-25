@@ -4,251 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mavi Rota Marina &amp; Otel</title>
-    <style>
-        :root {
-            --navy-deep: #062133;
-            --navy: #0a3650;
-            --blue: #0e6ba8;
-            --sky: #1d8cd8;
-            --bg: #f4f8fc;
-            --surface: #ffffff;
-            --soft: #eef5fb;
-            --text: #0f2942;
-            --muted: #4b6584;
-            --border: #d5e3f0;
-            --ok-bg: #dcfce7;
-            --ok-fg: #166534;
-            --wait-bg: #fef3c7;
-            --wait-fg: #92400e;
-            --err-bg: #fee2e2;
-            --err-fg: #991b1b;
-            --radius: 14px;
-            --shadow: 0 12px 32px rgba(10, 54, 80, 0.08);
-        }
-
-        * { box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
-
-        body {
-            margin: 0;
-            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.55;
-        }
-
-        .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
-
-        .hero {
-            background: linear-gradient(155deg, #041724 0%, #082c42 46%, #0c476b 100%);
-            color: #fff;
-            padding: 18px 0 36px;
-        }
-
-        .topbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 16px;
-            flex-wrap: wrap;
-            padding-bottom: 16px;
-            border-bottom: 1px solid rgba(255,255,255,0.16);
-        }
-
-        .brand { text-decoration: none; color: #fff; }
-        .brand strong { font-size: 22px; letter-spacing: 0.12em; text-transform: uppercase; display: block; }
-        .brand span { font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(255,255,255,0.75); }
-
-        .nav { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
-        .nav a { color: rgba(255,255,255,0.9); text-decoration: none; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
-        .nav a:hover { color: #7dd3fc; }
-
-        .auth-box { display: flex; align-items: center; gap: 10px; font-size: 12.5px; }
-        .btn-top {
-            background: transparent;
-            border: 1px solid rgba(255,255,255,0.4);
-            color: #fff;
-            padding: 6px 12px;
-            border-radius: 6px;
-            font-size: 11.5px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-        .btn-top:hover { background: rgba(255,255,255,0.15); }
-
-        .hero-content { padding: 36px 0 10px; max-width: 680px; }
-        .hero-content h1 { margin: 0 0 10px; font-size: clamp(28px, 4vw, 44px); font-weight: 500; line-height: 1.18; }
-        .hero-content p { margin: 0; color: rgba(255,255,255,0.85); font-size: 15px; }
-
-        main { padding: 28px 0 56px; display: grid; gap: 24px; }
-
-        .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-        .stat {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 16px 20px;
-            box-shadow: var(--shadow);
-        }
-        .stat span { display: block; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-        .stat strong { font-size: 26px; color: var(--navy); }
-
-        .card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 24px;
-            box-shadow: var(--shadow);
-        }
-
-        .card-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-bottom: 18px;
-        }
-        .card-head h2, .card-head h3 { margin: 0; color: var(--navy); }
-        .card-head p { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; }
-
-        .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-        .tab-btn {
-            background: var(--soft);
-            color: var(--muted);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            height: 36px;
-            padding: 0 14px;
-            font-weight: 600;
-            font-size: 13px;
-            cursor: pointer;
-        }
-        .tab-btn.aktif { background: var(--blue); color: #fff; border-color: var(--blue); }
-
-        .grid-rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
-        .room-card {
-            background: var(--soft);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            gap: 12px;
-        }
-        .room-card h4 { margin: 0; color: var(--navy); font-size: 16px; }
-        .room-meta { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
-
-        .badge { padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; display: inline-block; }
-        .badge-ok { background: var(--ok-bg); color: var(--ok-fg); }
-        .badge-wait { background: var(--wait-bg); color: var(--wait-fg); }
-        .badge-err { background: var(--err-bg); color: var(--err-fg); }
-
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 12px;
-            align-items: end;
-        }
-        label.f-label { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var(--muted); }
-        input.f-input, select.f-input {
-            height: 42px;
-            padding: 0 12px;
-            border-radius: 9px;
-            border: 1px solid var(--border);
-            font-size: 14px;
-            color: var(--text);
-            background: #fff;
-        }
-
-        .btn-primary {
-            height: 42px;
-            border: 0;
-            border-radius: 9px;
-            padding: 0 18px;
-            background: linear-gradient(135deg, var(--navy), var(--blue));
-            color: #fff;
-            font-weight: 700;
-            font-size: 13.5px;
-            cursor: pointer;
-        }
-        .btn-outline {
-            height: 36px;
-            border-radius: 8px;
-            padding: 0 14px;
-            background: #fff;
-            color: var(--navy);
-            border: 1px solid var(--border);
-            font-weight: 700;
-            font-size: 12.5px;
-            cursor: pointer;
-        }
-        .btn-danger {
-            background: #c92a2a;
-            color: #fff;
-            border: 0;
-            border-radius: 8px;
-            height: 34px;
-            padding: 0 12px;
-            font-weight: 700;
-            font-size: 12.5px;
-            cursor: pointer;
-        }
-        .btn-bosalt {
-            background: var(--blue);
-            color: #fff;
-            border: 0;
-            border-radius: 8px;
-            height: 34px;
-            padding: 0 12px;
-            font-weight: 700;
-            font-size: 12.5px;
-            cursor: pointer;
-        }
-
-        .alert { padding: 12px 14px; border-radius: 10px; font-size: 13.5px; margin-top: 12px; }
-        .alert-ok { background: var(--ok-bg); color: var(--ok-fg); }
-        .alert-wait { background: var(--wait-bg); color: var(--wait-fg); border: 1px solid #f59e0b; }
-        .alert-err { background: var(--err-bg); color: var(--err-fg); }
-
-        table { width: 100%; border-collapse: collapse; font-size: 14px; }
-        th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
-        th { color: var(--navy); background: var(--soft); }
-
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(6, 33, 51, 0.56);
-            display: grid;
-            place-items: center;
-            padding: 20px;
-            z-index: 60;
-        }
-        .modal-backdrop[hidden] { display: none; }
-        .modal-card {
-            width: 100%;
-            max-width: 440px;
-            background: #fff;
-            border-radius: 16px;
-            padding: 24px;
-            display: grid;
-            gap: 14px;
-        }
-        .modal-card form { display: grid; gap: 12px; }
-        .modal-card form[hidden] { display: none; }
-
-        footer {
-            background: var(--navy-deep);
-            color: rgba(255,255,255,0.8);
-            padding: 24px 0;
-            font-size: 13px;
-        }
-
-        @media (max-width: 768px) {
-            .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        }
-    </style>
+    <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
 <header class="hero">
@@ -258,612 +14,122 @@
                 <strong>Mavi Rota</strong>
                 <span>Marina &amp; Otel</span>
             </a>
-
             <nav class="nav">
-                <a href="#odalar-bolum">Odalar</a>
-                <a href="#rezervasyon-form">Rezervasyon</a>
-                <a href="#benim-odalarim">Rezervasyonlarım</a>
-                <a href="#admin-panel" id="nav-admin" hidden>Admin Paneli</a>
+                <a href="#oda-ara">Oda Ara</a>
+                <a href="#benim-bolum" data-rol="MISAFIR" hidden>Rezervasyonlarım</a>
+                <a href="#resepsiyon-bolum" data-rol="RESEPSIYON YONETICI" hidden>Resepsiyon</a>
+                <a href="#yonetim-bolum" data-rol="YONETICI" hidden>Yönetim</a>
+                <a href="#rapor-bolum" data-rol="YONETICI" hidden>Raporlar</a>
             </nav>
-
             <div class="auth-box">
-                <span id="oturum-etiket">Misafir</span>
-                <button type="button" class="btn-top" id="giris-ac-btn" onclick="modalAc('giris')">Giriş Yap</button>
+                <span id="oturum-etiket">Ziyaretçi</span>
+                <button type="button" class="btn-top" id="giris-ac-btn" onclick="modalAc()">Giriş Yap</button>
                 <button type="button" class="btn-top" id="cikis-btn" onclick="cikisYap()" hidden>Çıkış</button>
             </div>
         </div>
-
         <div class="hero-content">
-            <h1>Tüm odaları inceleyin, anında rezervasyon oluşturun.</h1>
-            <p>Kart numarası girilmeden yapılan rezervasyonlar <strong>BEKLEMEDE</strong> olarak açılır; 16 rakam girildiğinde <strong>ONAYLI</strong> kaydedilir.</p>
+            <h1>Tarihini seç, boş odayı bul, rezervasyonunu yap.</h1>
+            <p>Kart numarası girilmeden yapılan rezervasyonlar <strong>BEKLEMEDE</strong> açılır, resepsiyon onaylayınca <strong>ONAYLI</strong> olur.</p>
         </div>
     </div>
 </header>
 
 <main class="wrap">
-    <section class="stats">
-        <div class="stat"><span>Toplam Oda</span><strong id="stat-toplam">-</strong></div>
-        <div class="stat"><span>Boş Oda</span><strong id="stat-bos">-</strong></div>
-        <div class="stat"><span>Beklemede</span><strong id="stat-bekleyen">0</strong></div>
-        <div class="stat"><span>Aktif Rezervasyon</span><strong id="stat-aktif">0</strong></div>
-    </section>
+    <div id="genel-mesaj" role="status" hidden></div>
 
-    <section id="odalar-bolum" class="card">
+    <section id="oda-ara" class="card">
         <div class="card-head">
             <div>
-                <h2>Oda Listesi</h2>
-                <p>Ekonomik Oda, Süit Oda ve Kral Odası kategorilerine göre filtreleyebilirsin.</p>
-            </div>
-            <div class="tabs" id="oda-tip-filtreleri">
-                <button type="button" class="tab-btn aktif" onclick="odaTipFiltre(null, this)">Tümü</button>
-                <button type="button" class="tab-btn" onclick="odaTipFiltre(1, this)">Ekonomik Oda</button>
-                <button type="button" class="tab-btn" onclick="odaTipFiltre(2, this)">Süit Oda</button>
-                <button type="button" class="tab-btn" onclick="odaTipFiltre(3, this)">Kral Odası</button>
+                <h2>Boş Oda Ara</h2>
+                <p>Toplam ücret seçtiğin gecelerin sezon fiyatlarına göre hesaplanır.</p>
             </div>
         </div>
-        <div id="oda-listesi" class="grid-rooms"></div>
-        <div id="oda-mesaj" hidden></div>
-    </section>
-
-    <section id="rezervasyon-form" class="card">
-        <div class="card-head">
-            <div>
-                <h2>Oda Rezerve Et</h2>
-                <p>Yukarıdan oda seçtiğinde Oda ID otomatik dolar.</p>
-            </div>
-        </div>
-        <form class="form-grid" onsubmit="rezervasyonOlustur(event)">
-            <label class="f-label">Oda ID <input class="f-input" type="number" id="rez-oda-id" min="1" required /></label>
-            <label class="f-label">Giriş Tarihi <input class="f-input" type="date" id="rez-giris" required /></label>
-            <label class="f-label">Çıkış Tarihi <input class="f-input" type="date" id="rez-cikis" required /></label>
-            <label class="f-label">Kişi Sayısı <input class="f-input" type="number" id="rez-kisi" min="1" value="2" required /></label>
-            <label class="f-label">Kart No (16 rakam - opsiyonel) <input class="f-input" type="text" id="rez-kart" maxlength="19" placeholder="1234 5678 1234 5678" /></label>
-            <button type="submit" class="btn-primary">Rezerve Et</button>
+        <form class="form-grid" onsubmit="odaAra(event)">
+            <label class="f-label">Giriş Tarihi <input class="f-input" type="date" id="ara-giris" required /></label>
+            <label class="f-label">Çıkış Tarihi <input class="f-input" type="date" id="ara-cikis" required /></label>
+            <label class="f-label">Oda Tipi <select class="f-input" id="ara-tip"></select></label>
+            <label class="f-label">Kişi Sayısı <input class="f-input" type="number" id="ara-kisi" min="1" value="1" required /></label>
+            <label class="f-label" data-rol="MISAFIR" hidden>Kart No (isteğe bağlı) <input class="f-input" type="text" id="ara-kart" maxlength="19" autocomplete="off" placeholder="16 rakam" /></label>
+            <label class="f-label" data-rol="RESEPSIYON YONETICI" hidden>Misafir <select class="f-input" id="ara-misafir"></select></label>
+            <button type="submit" class="btn-primary">Boş Odaları Listele</button>
         </form>
-        <div id="rez-mesaj" hidden></div>
+        <div id="oda-sonuc" class="grid-rooms" style="margin-top:18px;"></div>
     </section>
 
-    <section id="benim-odalarim" class="card">
-        <div class="card-head">
-            <div>
-                <h2>Rezerve Ettiğim Odalar</h2>
-                <p>Kendi rezervasyonlarını görebilir ve iptal edebilirsin.</p>
-            </div>
-            <div class="tabs" id="rez-filtreleri">
-                <button type="button" class="tab-btn aktif" onclick="rezFiltreSec('TUMU', this)">Tümü</button>
-                <button type="button" class="tab-btn" onclick="rezFiltreSec('BEKLEMEDE', this)">Beklemede</button>
-                <button type="button" class="tab-btn" onclick="rezFiltreSec('ONAYLI', this)">Onaylı</button>
-                <button type="button" class="tab-btn" onclick="rezFiltreSec('IPTAL', this)">İptal</button>
-            </div>
-        </div>
-        <div id="bekleme-uyari" class="alert alert-wait" hidden>
-            Kart numarası girilmediği için <strong>BEKLEMEDE</strong> bekleyen rezervasyonların var.
-        </div>
-        <div id="benim-liste" class="grid-rooms"></div>
+    <section id="benim-bolum" class="card" data-rol="MISAFIR" hidden>
+        <div class="card-head"><h2>Rezervasyonlarım</h2></div>
+        <div id="benim-rezervasyonlar" class="table-wrap"></div>
+        <div class="card-head" style="margin-top:26px;"><h2>Geçmiş Konaklamalarım</h2></div>
+        <div id="benim-konaklamalar" class="table-wrap"></div>
     </section>
 
-    <section id="admin-panel" class="card" hidden>
+    <section id="resepsiyon-bolum" class="card" data-rol="RESEPSIYON YONETICI" hidden>
         <div class="card-head">
-            <div>
-                <h2>Admin Paneli — Oda Yönetimi</h2>
-                <p>Dolu odaları tek tıkla <strong>BOS</strong> durumuna çekebilirsin.</p>
+            <h2>Resepsiyon</h2>
+            <div class="tabs" id="resepsiyon-sekmeler">
+                <button type="button" class="tab-btn" onclick="resepsiyonSekme('bugun')" data-sekme="bugun">Bugün</button>
+                <button type="button" class="tab-btn" onclick="resepsiyonSekme('aktif')" data-sekme="aktif">Oteldekiler</button>
+                <button type="button" class="tab-btn" onclick="resepsiyonSekme('rezervasyon')" data-sekme="rezervasyon">Rezervasyonlar</button>
+                <button type="button" class="tab-btn" onclick="resepsiyonSekme('oda')" data-sekme="oda">Oda Durumu</button>
             </div>
-            <button type="button" class="btn-outline" onclick="odalarYukle()">Listeyi Yenile</button>
         </div>
-        <div style="overflow-x:auto;">
-            <table>
-                <thead>
-                <tr>
-                    <th>Oda ID</th>
-                    <th>Oda No</th>
-                    <th>Tip</th>
-                    <th>Durum</th>
-                    <th>İşlem</th>
-                </tr>
-                </thead>
-                <tbody id="admin-oda-tablo"></tbody>
-            </table>
+        <div id="resepsiyon-icerik" class="table-wrap"></div>
+        <div id="hesap-kutusu" class="ozet" hidden></div>
+    </section>
+
+    <section id="yonetim-bolum" class="card" data-rol="YONETICI" hidden>
+        <div class="card-head">
+            <h2>Yönetim</h2>
+            <div class="tabs" id="yonetim-sekmeler"></div>
         </div>
-        <div id="admin-mesaj" hidden></div>
+        <form id="yonetim-form" class="form-grid" onsubmit="kayitKaydet(event)"></form>
+        <div id="yonetim-liste" class="table-wrap" style="margin-top:18px;"></div>
+    </section>
+
+    <section id="rapor-bolum" class="card" data-rol="YONETICI" hidden>
+        <div class="card-head"><h2>Aylık Doluluk ve Gelir</h2></div>
+        <form class="form-grid" onsubmit="raporGetir(event)">
+            <label class="f-label">Ay <input class="f-input" type="month" id="rapor-ay" required /></label>
+            <button type="submit" class="btn-primary">Raporu Getir</button>
+            <button type="button" class="btn-outline" onclick="logGetir()">İşlem Geçmişi</button>
+        </form>
+        <div id="rapor-icerik" class="table-wrap" style="margin-top:18px;"></div>
     </section>
 </main>
 
-<div id="auth-modal" class="modal-backdrop" hidden onclick="if (event.target === this) modalKapat()" style="position:fixed; inset:0; z-index:9999; overflow-y:auto; padding:16px; align-items:flex-start; justify-content:center;">
-    <div class="modal-card">
+<div id="auth-modal" class="modal-backdrop" hidden onclick="if (event.target === this) modalKapat()">
+    <div class="modal-card" role="dialog" aria-label="Hesap">
         <div class="card-head" style="margin-bottom:0;">
-            <div>
-                <h3>Hesap</h3>
-                <p>Giriş yap veya yeni hesap oluştur.</p>
-            </div>
+            <h3>Hesap</h3>
             <button type="button" class="btn-outline" onclick="modalKapat()">Kapat</button>
         </div>
-
         <div class="tabs">
             <button type="button" class="tab-btn aktif" id="tab-giris" onclick="authSekme('giris')">Giriş Yap</button>
             <button type="button" class="tab-btn" id="tab-uye" onclick="authSekme('uye')">Üye Ol</button>
         </div>
-
         <form id="giris-form" onsubmit="girisYap(event)">
-            <label class="f-label">E-posta veya Kullanıcı Adı
-                <input class="f-input" type="text" id="giris-mail" required />
-            </label>
-            <label class="f-label">Şifre
-                <input class="f-input" type="password" id="giris-sifre" required />
-            </label>
+            <label class="f-label">Kullanıcı Adı <input class="f-input" name="kullaniciAdi" autocomplete="username" required /></label>
+            <label class="f-label">Şifre <input class="f-input" type="password" name="sifre" autocomplete="current-password" required /></label>
             <button type="submit" class="btn-primary">Giriş Yap</button>
         </form>
-
         <form id="uye-form" onsubmit="uyeOl(event)" hidden>
-            <label class="f-label">Kullanıcı Adı
-                <input class="f-input" type="text" id="uye-kullanici" required />
-            </label>
-            <label class="f-label">Ad
-                <input class="f-input" type="text" id="uye-ad" required />
-            </label>
-            <label class="f-label">Soyad
-                <input class="f-input" type="text" id="uye-soyad" required />
-            </label>
-            <label class="f-label">TC / Pasaport No
-                <input class="f-input" type="text" id="uye-tc-pasaport" maxlength="30" required />
-            </label>
-            <label class="f-label">E-posta
-                <input class="f-input" type="email" id="uye-mail" required />
-            </label>
-            <label class="f-label">Telefon (Opsiyonel)
-                <input class="f-input" type="tel" id="uye-telefon" placeholder="05xx xxx xx xx" />
-            </label>
-            <label class="f-label">Doğum Tarihi
-                <input class="f-input" type="date" id="uye-dogum-tarihi" required />
-            </label>
-            <label class="f-label">Şifre
-                <input class="f-input" type="password" id="uye-sifre" minlength="6" required />
-            </label>
+            <label class="f-label">Kullanıcı Adı <input class="f-input" name="kullaniciAdi" maxlength="50" required /></label>
+            <label class="f-label">Şifre <input class="f-input" type="password" name="sifre" minlength="6" autocomplete="new-password" required /></label>
+            <label class="f-label">Ad <input class="f-input" name="ad" maxlength="80" required /></label>
+            <label class="f-label">Soyad <input class="f-input" name="soyad" maxlength="80" required /></label>
+            <label class="f-label">TC / Pasaport No <input class="f-input" name="tcPasaportNo" maxlength="20" required /></label>
+            <label class="f-label">E-posta <input class="f-input" type="email" name="eposta" maxlength="150" required /></label>
+            <label class="f-label">Telefon (Opsiyonel) <input class="f-input" type="tel" name="telefon" maxlength="20" placeholder="05xx xxx xx xx" /></label>
+            <label class="f-label">Doğum Tarihi <input class="f-input" type="date" name="dogumTarihi" required /></label>
             <button type="submit" class="btn-primary">Üye Ol</button>
         </form>
-
-
-
-        <div id="auth-mesaj" hidden></div>
+        <div id="auth-mesaj" role="status" hidden></div>
     </div>
 </div>
 
 <footer>
-    <div class="wrap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-        <span><strong>Mavi Rota Marina &amp; Otel</strong> — Sahil Yolu No: 42</span>
-        <span>info@mavirotaotel.com • +90 (462) 555 01 42</span>
-    </div>
+    <div class="wrap"><strong>Mavi Rota Marina &amp; Otel</strong> — Veritabanı Yönetim Sistemleri dersi projesi</div>
 </footer>
-
-<script>
-    let tumOdalar = [];
-    let aktifTipId = null;
-    let aktifRezFiltre = "TUMU";
-    let tumRezervasyonlar = [];
-
-    const ADMIN_ROLLER = ["YONETICI", "ADMIN", "PERSONEL", "ROLE_YONETICI", "ROLE_ADMIN", "ROLE_PERSONEL"];
-    const BOS_DURUMLAR = ["BOS", "MUSAIT", "AVAILABLE", "FREE"];
-
-    function headers(extra = {}) {
-        const token = localStorage.getItem("token");
-        return token ? { ...extra, Authorization: `Bearer ${token}` } : extra;
-    }
-
-    function jwtRolOku(token) {
-        try {
-            const parca = token.split(".")[1];
-            if (!parca) return "";
-            const json = JSON.parse(atob(parca.replace(/-/g, "+").replace(/_/g, "/")));
-            const raw = json.rol || json.role || json.authority || "";
-            return typeof raw === "string" ? raw : "";
-        } catch (_) {
-            return "";
-        }
-    }
-
-    function adminMi() {
-        const token = localStorage.getItem("token");
-        if (!token) return false;
-        const kayitliRol = (localStorage.getItem("rol") || "").toUpperCase();
-        const tokenRol = jwtRolOku(token).toUpperCase();
-        return ADMIN_ROLLER.includes(kayitliRol) || ADMIN_ROLLER.includes(tokenRol);
-    }
-
-    function mesajYaz(id, metin, tip = "ok") {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.hidden = false;
-        el.className = tip === "err" ? "alert alert-err" : "alert alert-ok";
-        el.textContent = metin;
-    }
-
-    function modalAc(sekme = "giris") {
-        authSekme(sekme);
-        document.getElementById("auth-modal").hidden = false;
-    }
-
-    function modalKapat() {
-        document.getElementById("auth-modal").hidden = true;
-    }
-
-    function authSekme(tip) {
-        const isUye = tip === "uye";
-        document.getElementById("tab-uye").classList.toggle("aktif", isUye);
-        document.getElementById("tab-giris").classList.toggle("aktif", !isUye);
-        document.getElementById("uye-form").hidden = !isUye;
-        document.getElementById("giris-form").hidden = isUye;
-        document.getElementById("auth-mesaj").hidden = true;
-    }
-
-    function oturumGuncelle() {
-        const token = localStorage.getItem("token");
-        const mail = localStorage.getItem("eposta") || "";
-        const yetkili = adminMi();
-
-        document.getElementById("oturum-etiket").textContent = token ? mail : "Misafir";
-        document.getElementById("giris-ac-btn").hidden = Boolean(token);
-        document.getElementById("cikis-btn").hidden = !token;
-        document.getElementById("nav-admin").hidden = !yetkili;
-        document.getElementById("admin-panel").hidden = !yetkili;
-    }
-
-    function cikisYap() {
-        localStorage.removeItem("token");
-        localStorage.removeItem("eposta");
-        localStorage.removeItem("rol");
-        tumRezervasyonlar = [];
-        oturumGuncelle();
-        rezervasyonlariCiz();
-    }
-
-    function odaSec(odaId) {
-        const input = document.getElementById("rez-oda-id");
-        if (input) input.value = odaId;
-        document.getElementById("rezervasyon-form")?.scrollIntoView({ behavior: "smooth" });
-    }
-
-    function odaTipFiltre(tipId, btn) {
-        aktifTipId = tipId;
-        document.querySelectorAll("#oda-tip-filtreleri .tab-btn").forEach(b => b.classList.remove("aktif"));
-        if (btn) btn.classList.add("aktif");
-        odalariCiz();
-    }
-
-    function odaTipAdi(oda) {
-        const raw = oda.odaTipi?.ad || oda.odaTipi?.tipAdi || "";
-        if (raw) return raw;
-        const tid = oda.odaTipi?.id ?? oda.odaTipiId;
-        if (tid === 1) return "Ekonomik Oda";
-        if (tid === 2) return "Süit Oda";
-        if (tid === 3) return "Kral Odası";
-        return "Standart Oda";
-    }
-
-    function odalariCiz() {
-        const listeEl = document.getElementById("oda-listesi");
-        const filtreli = tumOdalar.filter(o => {
-            if (aktifTipId === null) return true;
-            const tid = o.odaTipi?.id ?? o.odaTipiId;
-            return Number(tid) === Number(aktifTipId);
-        });
-
-        if (filtreli.length === 0) {
-            listeEl.innerHTML = `<div class="alert alert-wait" style="grid-column:1/-1;">Gösterilecek oda bulunamadı.</div>`;
-            return;
-        }
-
-        listeEl.innerHTML = filtreli.map(o => {
-            const durum = String(o.durum || "BOS").toUpperCase();
-            const bosMu = BOS_DURUMLAR.includes(durum);
-            const fiyat = o.odaTipi?.gecelikFiyat ?? o.fiyat ?? null;
-            const kapasite = o.odaTipi?.kapasite ?? o.kapasite ?? null;
-
-            return `
-                <article class="room-card">
-                    <div>
-                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
-                            <h4>Oda #${o.odaNo || o.id}</h4>
-                            <span class="badge ${bosMu ? "badge-ok" : "badge-err"}">${durum}</span>
-                        </div>
-                        <div class="room-meta">
-                            <span><strong>Tip:</strong> ${odaTipAdi(o)}</span>
-                            ${kapasite ? `<span><strong>Kapasite:</strong> ${kapasite} Kişi</span>` : ""}
-                            ${fiyat !== null ? `<span><strong>Fiyat:</strong> ₺${fiyat} / gece</span>` : ""}
-                        </div>
-                    </div>
-                    <button type="button" class="btn-outline" onclick="odaSec(${o.id})">Oda #${o.odaNo || o.id} Seç</button>
-                </article>
-            `;
-        }).join("");
-    }
-
-    async function odalarYukle() {
-        try {
-            const res = await fetch("/api/odalar", { headers: headers() });
-            if (!res.ok) {
-                mesajYaz("oda-mesaj", `Odalar yüklenemedi (HTTP ${res.status}).`, "err");
-                return;
-            }
-            const data = await res.json();
-            tumOdalar = Array.isArray(data) ? data : [];
-
-            const bosSayisi = tumOdalar.filter(o =>
-                BOS_DURUMLAR.includes(String(o.durum || "").toUpperCase())
-            ).length;
-
-            document.getElementById("stat-toplam").textContent = tumOdalar.length;
-            document.getElementById("stat-bos").textContent = bosSayisi;
-            document.getElementById("oda-mesaj").hidden = true;
-
-            odalariCiz();
-
-            const adminTablo = document.getElementById("admin-oda-tablo");
-            if (adminTablo && adminMi()) {
-                adminTablo.innerHTML = tumOdalar.map(o => `
-                    <tr>
-                        <td>${o.id}</td>
-                        <td>${o.odaNo ?? "-"}</td>
-                        <td>${odaTipAdi(o)}</td>
-                        <td>${o.durum ?? "-"}</td>
-                        <td><button type="button" class="btn-bosalt" onclick="odaBosalt(${o.id})">Boşalt</button></td>
-                    </tr>
-                `).join("");
-            }
-        } catch (err) {
-            mesajYaz("oda-mesaj", "Sunucuya bağlanılamadı.", "err");
-        }
-    }
-
-    async function odaBosalt(odaId) {
-        try {
-            const res = await fetch(`/api/odalar/${odaId}`, {
-                method: "PUT",
-                headers: headers({ "Content-Type": "application/json" }),
-                body: JSON.stringify({ durum: "BOS" })
-            });
-            if (!res.ok) {
-                mesajYaz("admin-mesaj", `Oda boşaltılamadı (HTTP ${res.status}).`, "err");
-                return;
-            }
-            mesajYaz("admin-mesaj", `Oda #${odaId} BOS durumuna alındı.`, "ok");
-            await odalarYukle();
-        } catch (_) {
-            mesajYaz("admin-mesaj", "Sunucuya ulaşılamadı.", "err");
-        }
-    }
-
-    function rezFiltreSec(durum, btn) {
-        aktifRezFiltre = durum;
-        document.querySelectorAll("#rez-filtreleri .tab-btn").forEach(b => b.classList.remove("aktif"));
-        if (btn) btn.classList.add("aktif");
-        rezervasyonlariCiz();
-    }
-
-    function rezervasyonlariCiz() {
-        const listeEl = document.getElementById("benim-liste");
-        const uyariEl = document.getElementById("bekleme-uyari");
-
-        const bekleyenSayisi = tumRezervasyonlar.filter(r => String(r.durum || "").toUpperCase() === "BEKLEMEDE").length;
-        const aktifSayisi = tumRezervasyonlar.filter(r => ["BEKLEMEDE", "ONAYLI"].includes(String(r.durum || "").toUpperCase())).length;
-
-        document.getElementById("stat-bekleyen").textContent = bekleyenSayisi;
-        document.getElementById("stat-aktif").textContent = aktifSayisi;
-        uyariEl.hidden = bekleyenSayisi === 0;
-
-        if (!localStorage.getItem("token")) {
-            listeEl.innerHTML = `<div class="alert alert-wait" style="grid-column:1/-1;">Rezervasyonlarını görmek için giriş yapmalısın.</div>`;
-            return;
-        }
-
-        const filtreli = tumRezervasyonlar.filter(r => {
-            if (aktifRezFiltre === "TUMU") return true;
-            return String(r.durum || "").toUpperCase() === aktifRezFiltre;
-        });
-
-        if (filtreli.length === 0) {
-            listeEl.innerHTML = `<div class="alert alert-wait" style="grid-column:1/-1;">Bu sekmede rezervasyon bulunmuyor.</div>`;
-            return;
-        }
-
-        listeEl.innerHTML = filtreli.map(r => {
-            const durum = String(r.durum || "BEKLEMEDE").toUpperCase();
-            const badgeClass = durum === "ONAYLI" ? "badge-ok" : (durum === "IPTAL" ? "badge-err" : "badge-wait");
-            const odaId = r.oda?.id ?? r.odaId ?? "-";
-            const odaNo = r.oda?.odaNo ?? odaId;
-
-            return `
-                <article class="room-card">
-                    <div>
-                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
-                            <h4>Oda #${odaNo}</h4>
-                            <span class="badge ${badgeClass}">${durum}</span>
-                        </div>
-                        <div class="room-meta">
-                            <span><strong>Giriş:</strong> ${r.girisTarihi || "-"}</span>
-                            <span><strong>Çıkış:</strong> ${r.cikisTarihi || "-"}</span>
-                            <span><strong>Kişi:</strong> ${r.kisiSayisi ?? "-"}</span>
-                        </div>
-                    </div>
-                    ${durum !== "IPTAL" ? `<button type="button" class="btn-danger" onclick="rezervasyonIptal(${r.id})">İptal Et</button>` : ""}
-                </article>
-            `;
-        }).join("");
-    }
-
-    async function benimRezervasyonlariYukle() {
-        if (!localStorage.getItem("token")) {
-            tumRezervasyonlar = [];
-            rezervasyonlariCiz();
-            return;
-        }
-        try {
-            const res = await fetch("/api/rezervasyonlar/benim", { headers: headers() });
-            if (!res.ok) {
-                tumRezervasyonlar = [];
-                rezervasyonlariCiz();
-                return;
-            }
-            const data = await res.json();
-            tumRezervasyonlar = Array.isArray(data) ? data : [];
-            rezervasyonlariCiz();
-        } catch (_) {
-            tumRezervasyonlar = [];
-            rezervasyonlariCiz();
-        }
-    }
-
-    async function rezervasyonOlustur(e) {
-        e.preventDefault();
-        if (!localStorage.getItem("token")) {
-            mesajYaz("rez-mesaj", "Rezervasyon yapmak için önce giriş yapmalısın.", "err");
-            modalAc("giris");
-            return;
-        }
-
-        const kartHam = document.getElementById("rez-kart").value.replace(/\s+/g, "");
-        const payload = {
-            odaId: Number(document.getElementById("rez-oda-id").value),
-            girisTarihi: document.getElementById("rez-giris").value,
-            cikisTarihi: document.getElementById("rez-cikis").value,
-            kisiSayisi: Number(document.getElementById("rez-kisi").value),
-            kartNo: kartHam || null
-        };
-
-        try {
-            const res = await fetch("/api/rezervasyonlar", {
-                method: "POST",
-                headers: headers({ "Content-Type": "application/json" }),
-                body: JSON.stringify(payload)
-            });
-
-            const rawText = await res.text().catch(() => "");
-            let data = {};
-            try { data = rawText ? JSON.parse(rawText) : {}; } catch (_) { data = {}; }
-
-            if (!res.ok) {
-                const hataMetni = data.mesaj || data.message || data.error || data.detail || `Rezervasyon oluşturulamadı (HTTP ${res.status}).`;
-                mesajYaz("rez-mesaj", hataMetni, "err");
-                return;
-            }
-
-            const durum = String(data.durum || "").toUpperCase();
-            mesajYaz(
-                "rez-mesaj",
-                durum === "ONAYLI" ? "Rezervasyon ONAYLI olarak kaydedildi." : "Rezervasyon BEKLEMEDE olarak kaydedildi.",
-                "ok"
-            );
-            await Promise.all([odalarYukle(), benimRezervasyonlariYukle()]);
-        } catch (_) {
-            mesajYaz("rez-mesaj", "Sunucuya ulaşılamadı.", "err");
-        }
-    }
-
-    async function rezervasyonIptal(rezId) {
-        try {
-            const res = await fetch(`/api/rezervasyonlar/${rezId}/iptal`, {
-                method: "PATCH",
-                headers: headers()
-            });
-            if (!res.ok) {
-                mesajYaz("rez-mesaj", `İptal işlemi başarısız (HTTP ${res.status}).`, "err");
-                return;
-            }
-            await Promise.all([odalarYukle(), benimRezervasyonlariYukle()]);
-        } catch (_) {
-            mesajYaz("rez-mesaj", "Sunucuya ulaşılamadı.", "err");
-        }
-    }
-
-    async function uyeOl(e) {
-        e.preventDefault();
-        const kullaniciAdi = document.getElementById("uye-kullanici")?.value.trim() || "";
-        const ad = document.getElementById("uye-ad")?.value.trim() || "";
-        const soyad = document.getElementById("uye-soyad")?.value.trim() || "";
-        const tcPasaportNo = document.getElementById("uye-tc-pasaport")?.value.trim() || "";
-        const eposta = (document.getElementById("uye-mail")?.value.trim() || "").toLowerCase();
-        const telefon = document.getElementById("uye-telefon")?.value.trim() || null;
-        const dogumTarihi = document.getElementById("uye-dogum-tarihi")?.value || null;
-        const sifre = document.getElementById("uye-sifre")?.value || "";
-
-        if (!kullaniciAdi || !ad || !soyad || !tcPasaportNo || !eposta || !dogumTarihi || !sifre) {
-            mesajYaz("auth-mesaj", "Kullanıcı adı, ad, soyad, TC/pasaport no, e-posta, doğum tarihi ve şifre zorunludur.", "err");
-            return;
-        }
-
-        const res = await fetch("/api/auth/register", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                kullaniciAdi,
-                username: kullaniciAdi,
-                ad,
-                soyad,
-                tcPasaportNo,
-                eposta,
-                email: eposta,
-                telefon,
-                dogumTarihi,
-                sifre,
-                password: sifre
-            })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-            mesajYaz("auth-mesaj", data.mesaj || data.message || "Üye olma başarısız.", "err");
-            return;
-        }
-
-        const token = data.token || data.accessToken || data.jwt;
-        if (token) {
-            localStorage.setItem("token", token);
-            localStorage.setItem("eposta", eposta);
-            const rol = data.rol || data.role || data.authority || "";
-            if (rol) localStorage.setItem("rol", rol);
-            oturumGuncelle();
-            modalKapat();
-            await Promise.all([odalarYukle(), benimRezervasyonlariYukle()]);
-            return;
-        }
-        authSekme("giris");
-        document.getElementById("giris-mail").value = kullaniciAdi || eposta;
-        mesajYaz("auth-mesaj", "Üyelik tamamlandı. Şimdi giriş yapabilirsin.", "ok");
-    }
-
-    async function girisYap(e) {
-        e.preventDefault();
-        const giris = document.getElementById("giris-mail").value.trim();
-        const sifre = document.getElementById("giris-sifre").value;
-
-        const res = await fetch("/api/auth/login", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                kullaniciAdi: giris, username: giris,
-                eposta: giris, email: giris,
-                sifre, password: sifre
-            })
-        });
-        const data = await res.json().catch(() => ({}));
-        const token = data.token || data.accessToken || data.jwt;
-        if (!res.ok || !token) {
-            mesajYaz("auth-mesaj", data.mesaj || data.message || "Giriş başarısız.", "err");
-            return;
-        }
-
-        localStorage.setItem("token", token);
-        localStorage.setItem("eposta", data.eposta || data.email || data.kullaniciAdi || giris);
-        const rol = data.rol || data.role || data.authority || "";
-        if (rol) localStorage.setItem("rol", rol);
-
-        oturumGuncelle();
-        modalKapat();
-        await Promise.all([odalarYukle(), benimRezervasyonlariYukle()]);
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-        oturumGuncelle();
-        odalarYukle();
-        benimRezervasyonlariYukle();
-    });
-</script>
+<script src="js/app.js"></script>
 </body>
 </html>
