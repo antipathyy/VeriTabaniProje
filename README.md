@@ -14,9 +14,21 @@ Sistem üzerinden oda bilgileri, misafir kayıtları, rezervasyonlar, check-in/c
 
 ## 🖼️ Ekran Görüntüleri
 
-### Giriş Ekranı
+### Oda Arama
 
-<img width="1920" height="1080" alt="foto" src="https://github.com/user-attachments/assets/1612ff45-a727-4e57-a441-3cad5c560831" />
+![Oda Arama](docs/ana.png)
+
+### Resepsiyon
+
+![Resepsiyon](docs/resepsiyon.png)
+
+### Yönetim
+
+![Yönetim](docs/yonetim.png)
+
+### Aylık Rapor
+
+![Aylık Rapor](docs/rapor.png)
 
 
 ---
@@ -122,7 +134,11 @@ VeriTabaniProje/
 ├── docs/
 │   ├── login.png
 │   ├── dashboard.png
-│   └── foto.png
+│   ├── foto.png
+│   ├── ana.png
+│   ├── resepsiyon.png
+│   ├── yonetim.png
+│   └── rapor.png
 ├── postman/
 ├── odev1/
 ├── src/main/
