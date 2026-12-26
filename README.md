@@ -54,9 +54,34 @@ Veritabanı yapısı, sentetik örnek veriler ve diyagram `database/` klasörün
 
 - `schema.sql` — Tablo oluşturma komutları (DDL), CHECK kısıtlamaları, trigger'lar ve saklı yordamlar
 - `seed.sql` — Test, geliştirme ve sunum ortamı için oluşturulmuş **sentetik veri** kayıtları
+- `indeks_test.sql` — İndeksli ve indekssiz sorgu süresi karşılaştırması
 - `schema.png` — Veritabanı ER diyagramı
 
 ![Otel Rezervasyon Sistemi ER Diyagramı](database/schema.png)
+
+### ⚡ İndeks Karşılaştırması
+
+200.000 satırlık test tablosunda bir odanın belli tarihlerdeki rezervasyonları arandı (`EXPLAIN ANALYZE`, MySQL 8.4):
+
+| | Okuma şekli | Süre |
+|---|---|---|
+| İndekssiz | Tüm tablo tarandı (200.000 satır) | 30,5 ms |
+| İndeksli (`oda_id, giris_tarihi, cikis_tarihi`) | İndeks aralık taraması | 0,05 ms |
+
+---
+
+## 🔗 Prosedür ve View Kullanan API Uçları
+
+| Uç | Veritabanı nesnesi | Yetki |
+|---|---|---|
+| `GET /api/odalar/bos` | `bos_oda_listele` | Herkes |
+| `GET /api/konaklamalar/{id}/tutar` | `konaklama_tutar_hesapla` | Resepsiyon, yönetici |
+| `POST /api/konaklamalar/{id}/check-out` | `check_out_yap` | Resepsiyon, yönetici |
+| `GET /api/raporlar/aylik` | `aylik_doluluk_raporu` | Yönetici |
+| `GET /api/konaklamalar/bugun` | `bugun_giris_cikis` | Resepsiyon, yönetici |
+| `GET /api/odalar/durum-ozeti` | `oda_durum_ozeti` | Resepsiyon, yönetici |
+
+Postman koleksiyonu `postman/` klasöründedir, istekler sırayla çalıştırılmalıdır.
 
 ---
 
@@ -68,7 +93,7 @@ Veritabanı yapısı, sentetik örnek veriler ve diyagram `database/` klasörün
    ```bash
    git clone [https://github.com/antipathyy/VeriTabaniProje.git](https://github.com/antipathyy/VeriTabaniProje.git)
    ```
-2. Bilgisayarınızda MySQL'in kurulu ve çalışır durumda olduğundan emin olun.
+2. MySQL'de `otel_db` veritabanını oluşturun, sırayla `database/schema.sql` ve `database/seed.sql` dosyalarını çalıştırın.
 3. `src/main/resources/` altında `application-local.properties` adlı bir dosya oluşturun.
    Bu dosya şifre içerdiği için `.gitignore` içindedir ve repoya gönderilmez:
    ```properties
@@ -76,10 +101,12 @@ Veritabanı yapısı, sentetik örnek veriler ve diyagram `database/` klasörün
    spring.datasource.username=root
    spring.datasource.password=KENDI_SIFRENIZ
    ```
+   Uygulama şemayı kendisi oluşturmaz, sadece doğrular.
 4. IntelliJ IDEA'da projeyi açın, Maven'ı yenileyin ve `OtelApplication` sınıfını çalıştırın.
 5. Uygulama ayağa kalktıktan sonra tarayıcıdan erişin:
    - **Web Yönetim Paneli:** `http://localhost:8080`
    - **Swagger API Dokümantasyonu:** `http://localhost:8080/swagger-ui/index.html`
+6. Örnek hesaplar (şifre hepsinde `123456`): `admin` (yönetici), `deniz` (resepsiyon), `hakan1` (misafir)
 
 ---
 
@@ -90,11 +117,13 @@ VeriTabaniProje/
 ├── database/
 │   ├── schema.sql
 │   ├── seed.sql
+│   ├── indeks_test.sql
 │   └── schema.png
 ├── docs/
 │   ├── login.png
 │   ├── dashboard.png
 │   └── foto.png
+├── postman/
 ├── odev1/
 ├── src/main/
 │   ├── java/me/otelrezervasyon/
@@ -102,6 +131,7 @@ VeriTabaniProje/
 │   │   ├── entity/
 │   │   ├── exception/
 │   │   ├── repository/
+│   │   ├── security/
 │   │   ├── service/
 │   │   └── OtelApplication.java
 │   └── resources/
@@ -126,6 +156,11 @@ VeriTabaniProje/
 - [x] Yardımcı tablo uçları (`SezonFiyati`, `TemizlikKaydi`, `EkHizmet`, `KonaklamaHizmet`)
 - [x] Global hata yönetimi (`@RestControllerAdvice` / `GlobalExceptionHandler`)
 - [x] Spring Security + JWT kimlik doğrulama, güncellenmiş kayıt formu ve kurumsal koyu temalı arayüz entegrasyonu
+- [x] Rol bazlı yetkilendirme (misafir, resepsiyon, yönetici)
+- [x] Resepsiyon, yönetim ve rapor ekranları
+- [x] Postman koleksiyonu
+- [ ] Rapor
+- [ ] Tanıtım videosu
 
 ---
 
@@ -145,6 +180,7 @@ VeriTabaniProje/
 - **Frontend & Güvenlik (UI/UX & Dokümantasyon):** Kurumsal koyu temalı web yönetim paneli (`static/`), canlı tablo filtreleme ve metrik kartları entegre edildi. Hibernate proxy serileştirme sorunu (`fail-on-empty-beans=false`) giderildi; `ek_hizmet`, `konaklama`, `odeme` ve `temizlik_kaydi` tabloları sunum için sentetik verilerle dolduruldu ve ekran görüntüleri `README.md` dosyasına eklendi. (20.12.2026)
 - **Backend & Dokümantasyon:** Rezervasyon `misafir_id` eşleştirmesi, iptal yetkisi ve oda güncelleme endpoint'leri düzeltildi; `README.md` ve ekran görüntüleri güncellendi. (21.12.2026)
 - **Frontend & Backend (Kimlik Doğrulama):** Kayıt (`Üye Ol`) formuna `Ad`, `Soyad`, `TC / Pasaport No`, `Telefon (Opsiyonel)` ve `Doğum Tarihi` alanları eklendi; eski DOM ID (`uye-adsoyad`) kaynaklı `TypeError` hatası giderildi ve kayıt doğrulaması `AuthService` ile senkronize edildi. Giriş/kayıt modalındaki taşma sorunu kaydırılabilir (`overflow-y: auto`) düzenle çözüldü. (23.12.2026)
+- **Backend & Frontend:** Rol yetkileri, rapor/view uçları, resepsiyon ve yönetici ekranları eklendi; örnek veri 200 rezervasyona tamamlandı. (22.12.2026)
 
 ---
 
