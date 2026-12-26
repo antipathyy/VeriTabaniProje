@@ -70,7 +70,7 @@ public class RezervasyonService {
             throw new IllegalArgumentException("Geçmiş bir tarihe rezervasyon yapılamaz.");
         }
 
-        Oda oda = odaRepository.findById(istek.odaId())
+        Oda oda = odaRepository.kilitleyerekGetir(istek.odaId())
                 .orElseThrow(() -> new RuntimeException("Oda bulunamadı."));
         if ("BAKIMDA".equals(oda.getDurum())) {
             throw new IllegalStateException("Bu oda bakımda olduğu için rezerve edilemez.");

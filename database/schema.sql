@@ -200,7 +200,7 @@ BEFORE INSERT ON rezervasyon FOR EACH ROW
 BEGIN
     DECLARE cakisma_sayisi INT;
 
-    SELECT COUNT(*) INTO cakisma_sayisi FROM rezervasyon WHERE oda_id = NEW.oda_id AND durum <> 'IPTAL' AND NEW.giris_tarihi < cikis_tarihi AND NEW.cikis_tarihi > giris_tarihi;
+    SELECT COUNT(*) INTO cakisma_sayisi FROM rezervasyon WHERE oda_id = NEW.oda_id AND durum <> 'IPTAL' AND NEW.giris_tarihi < cikis_tarihi AND NEW.cikis_tarihi > giris_tarihi FOR SHARE;
 
     IF NEW.durum <> 'IPTAL' AND cakisma_sayisi > 0 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Bu oda belirtilen tarihler arasında zaten rezerve edilmiş.';
     END IF;
@@ -215,7 +215,7 @@ BEFORE UPDATE ON rezervasyon FOR EACH ROW
 BEGIN
     DECLARE cakisma_sayisi INT;
 
-    SELECT COUNT(*) INTO cakisma_sayisi FROM rezervasyon WHERE id <> NEW.id AND oda_id = NEW.oda_id AND durum <> 'IPTAL' AND NEW.giris_tarihi < cikis_tarihi AND NEW.cikis_tarihi > giris_tarihi;
+    SELECT COUNT(*) INTO cakisma_sayisi FROM rezervasyon WHERE id <> NEW.id AND oda_id = NEW.oda_id AND durum <> 'IPTAL' AND NEW.giris_tarihi < cikis_tarihi AND NEW.cikis_tarihi > giris_tarihi FOR SHARE;
 
     IF NEW.durum <> 'IPTAL' AND cakisma_sayisi > 0 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Bu oda belirtilen tarihler arasında zaten rezerve edilmiş.';
     END IF;
