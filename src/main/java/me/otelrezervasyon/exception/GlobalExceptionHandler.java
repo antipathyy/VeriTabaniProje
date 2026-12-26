@@ -37,6 +37,13 @@ public class GlobalExceptionHandler {
         String mesaj = (root != null && root.getMessage() != null)
                 ? root.getMessage()
                 : "Veritabanı kısıtlaması veya trigger hatası oluştu.";
+        if (mesaj.startsWith("Cannot delete or update a parent row")) {
+            mesaj = "Bu kayıt başka kayıtlarda kullanıldığı için silinemez.";
+        } else if (mesaj.startsWith("Duplicate entry")) {
+            mesaj = "Bu bilgilerle kayıtlı başka bir kayıt var.";
+        } else if (mesaj.startsWith("Deadlock found")) {
+            mesaj = "Aynı anda başka bir işlem yapıldı, lütfen tekrar deneyin.";
+        }
         return hataYaniti(HttpStatus.BAD_REQUEST, mesaj);
     }
 
