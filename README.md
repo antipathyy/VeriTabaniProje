@@ -1,88 +1,167 @@
-# 🏨 Otel Rezervasyon ve Konaklama Yönetim Sistemi
+# Otel Rezervasyon ve Konaklama Yönetim Sistemi
 
-Bu proje, Karadeniz Teknik Üniversitesi Veritabanı Yönetim Sistemleri dersi için hazırlanmıştır. Temel amacı; otel odalarını, misafir bilgilerini, rezervasyonları, konaklamaları ve ödemeleri kolayca yönetmeyi sağlayan tam kapsamlı bir sistem sunmaktır.
+**Spring Boot ve MySQL ile yazılmış otel yönetim uygulaması.** Boş oda arama, rezervasyon, check-in/check-out, ödeme ve aylık rapor tek yerde.
 
-> **Not:** Projede, geliştirme ve sunum ortamında kullanılan tüm misafir, rezervasyon, konaklama, ödeme ve temizlik kayıtları gerçek kişi/kurumlarla ilgisi olmayan tamamen **sentetik (örnek) test verileridir**.
+[![Java 21](https://img.shields.io/badge/Java-21-orange)](pom.xml)
+[![Spring Boot 3.5.0](https://img.shields.io/badge/Spring_Boot-3.5.0-brightgreen)](pom.xml)
+[![MySQL 8.4](https://img.shields.io/badge/MySQL-8.4-blue)](database/schema.sql)
+[![API: Swagger](https://img.shields.io/badge/API-Swagger-85EA2D)](#api)
+[![Postman koleksiyonu](https://img.shields.io/badge/Postman-Koleksiyon-FF6C37)](postman/otel-rezervasyon.postman_collection.json)
 
----
+![Oda arama ekranı](docs/ana.png)
 
-## 🎯 Proje Hakkında
+## Genel Bakış
 
-Sistem üzerinden oda bilgileri, misafir kayıtları, rezervasyonlar, check-in/check-out konaklama süreçleri, ek hizmetler, ödemeler ve temizlik kayıtlarının yönetilmesi sağlanmaktadır. Backend tarafı **Spring Boot** ile, veritabanı işlemleri **MySQL** ile, yönetim arayüzü ise kurumsal koyu temalı **HTML/CSS/JavaScript** ile geliştirilmiştir.
+Bu proje, Karadeniz Teknik Üniversitesi Veritabanı Yönetim Sistemleri dersi için hazırlandı. Misafir tarih seçip boş oda bulur ve rezervasyon yapar, resepsiyon giriş çıkışları yürütür, yönetici de odaları, fiyatları ve raporları yönetir.
 
----
+Oda çakışması, ücret hesabı ve check-out gibi işler veritabanında trigger, prosedür ve transaction ile yapılır.
 
-## 🖼️ Ekran Görüntüleri
+> **Not:** Projedeki misafir, rezervasyon, konaklama, ödeme ve temizlik kayıtları gerçek kişi veya kurumlarla ilgisi olmayan sentetik verilerdir.
 
-### Oda Arama
+## Belgeler
 
-![Oda Arama](docs/ana.png)
+- **[Veritabanı şeması](database/schema.sql)**: Tablolar, kısıtlamalar, indeksler, trigger'lar, view'lar ve prosedürler
+- **[Örnek veri](database/seed.sql)**: Geliştirme ve sunum için sentetik kayıtlar
+- **[ER diyagramı](database/schema.png)**: Tablolar ve aralarındaki ilişkiler
+- **[İndeks testi](database/indeks_test.sql)**: İndeksli ve indekssiz sorgu karşılaştırması
+- **[Postman koleksiyonu](postman/otel-rezervasyon.postman_collection.json)**: Sırayla çalıştırılacak API istekleri
+- **[Ödev 1](odev1/README.md)**: Aynı ders için yapılan hastane otomasyonu ödevi
 
-### Resepsiyon
+## Özellikler
 
-![Resepsiyon](docs/resepsiyon.png)
+- **Boş oda arama**: Tarih, oda tipi ve kişi sayısına göre arama, sezon fiyatına göre toplam ücret
+- **Çakışma kontrolü**: Aynı oda aynı tarihlerde iki kez rezerve edilemez, istekler aynı anda gelse bile
+- **Rezervasyon onayı**: Kart numarası girilmezse rezervasyon `BEKLEMEDE` açılır, resepsiyon onaylar
+- **Check-in ve check-out**: Oda durumu kendiliğinden güncellenir, hesap oda ücreti ve ek hizmetlerden çıkarılır
+- **Rol bazlı yetki**: Misafir, resepsiyon ve yönetici için ayrı ekranlar ve ayrı API yetkileri
+- **Aylık rapor**: Oda tipine göre satılan gece, doluluk oranı ve gelir
+- **İşlem geçmişi**: Rezervasyon ve ödeme değişiklikleri trigger ile `islem_log` tablosuna yazılır
 
-### Yönetim
+## Hızlı Başlangıç
 
-![Yönetim](docs/yonetim.png)
+### Gereksinimler
 
-### Aylık Rapor
+- Java 21
+- Maven (IntelliJ IDEA içinde hazır gelir)
+- MySQL 8
 
-![Aylık Rapor](docs/rapor.png)
+### Kurulum
 
+**1. Repoyu klonlayın:**
 
----
+```bash
+git clone https://github.com/antipathyy/VeriTabaniProje.git
+cd VeriTabaniProje
+```
 
-## 🛠️ Kullanılan Teknolojiler
+**2. Veritabanını kurun.** Proje klasöründeyken MySQL'e bağlanın:
 
-- **Veritabanı:** MySQL 8.0
-- **Backend:** Java 21 & Spring Boot 3.5.0
-- **Frontend:** HTML5, CSS3, Vanilla JavaScript (Inter font, koyu tema)
-- **API & Dokümantasyon:** Spring Web, SpringDoc OpenAPI (Swagger UI)
-- **Veritabanı İşlemleri:** Spring Data JPA (Hibernate) & JdbcTemplate (Stored Procedure çağrıları)
-- **Güvenlik:** Spring Security & JWT
-- **Bağımlılık Yönetimi:** Maven
+```bash
+mysql -u root -p --default-character-set=utf8mb4
+```
 
----
+Açılan ekranda sırayla çalıştırın:
 
-## 🗄️ Veritabanı Tasarımı
+```sql
+CREATE DATABASE otel_db CHARACTER SET utf8mb4;
+USE otel_db;
+SOURCE database/schema.sql
+SOURCE database/seed.sql
+```
 
-Projede otel yönetimi için gerekli temel tablolar oluşturulmuştur.
+**3. Bağlantı ayarını yazın.** `src/main/resources/application-local.properties` dosyasını oluşturun. Şifre içerdiği için bu dosya `.gitignore` içindedir.
 
-- `OdaTipi` — Oda türleri ve fiyat bilgileri
-- `Oda` — Oda numarası ve durum bilgileri
-- `SezonFiyati` — Dönemsel oda fiyatlandırma bilgileri
-- `Misafir` — Misafir kayıtları
-- `Personel` & `Kullanici` — Personel ve sistem kullanıcı kayıtları
-- `Rezervasyon` — Rezervasyon bilgileri ve tarihleri
-- `Konaklama` — Giriş ve çıkış işlemleri
-- `EkHizmet` & `KonaklamaHizmet` — Konaklama süresince alınan ek hizmet kayıtları
-- `Odeme` — Ödeme kayıtları (`NAKIT` / `KART`, `TAMAMLANDI` / `BEKLEMEDE` / `IADE`)
-- `TemizlikKaydi` — Oda temizlik ve bakım kayıtları
+```properties
+spring.datasource.url=jdbc:mysql://localhost:3306/otel_db
+spring.datasource.username=root
+spring.datasource.password=KENDI_SIFRENIZ
+```
 
-### 📐 SQL Dosyaları ve Sentetik Veri
+**4. Uygulamayı başlatın.** IntelliJ IDEA'da `OtelApplication` sınıfını ya da terminalde şu komutu çalıştırın:
 
-Veritabanı yapısı, sentetik örnek veriler ve diyagram `database/` klasöründe bulunmaktadır.
+```bash
+mvn spring-boot:run
+```
 
-- `schema.sql` — Tablo oluşturma komutları (DDL), CHECK kısıtlamaları, trigger'lar ve saklı yordamlar
-- `seed.sql` — Test, geliştirme ve sunum ortamı için oluşturulmuş **sentetik veri** kayıtları
-- `indeks_test.sql` — İndeksli ve indekssiz sorgu süresi karşılaştırması
-- `schema.png` — Veritabanı ER diyagramı
+Uygulama tabloları kendisi oluşturmaz, sadece şemayı doğrular. Tablolar eksikse açılmaz.
+
+### Kullanım
+
+| Adres | Açıklama |
+|---|---|
+| `http://localhost:8080` | Web arayüzü |
+| `http://localhost:8080/swagger-ui/index.html` | Swagger API dokümantasyonu |
+
+Örnek hesapların hepsinde şifre `123456`:
+
+| Kullanıcı | Rol | Görebildiği bölümler |
+|---|---|---|
+| `hakan1` | Misafir | Oda arama, kendi rezervasyonları ve konaklamaları |
+| `deniz` | Resepsiyon | Oda arama, bugünkü giriş ve çıkışlar, rezervasyonlar, oda durumu |
+| `admin` | Yönetici | Resepsiyon ekranları, yönetim, aylık rapor ve işlem geçmişi |
+
+## Ekran Görüntüleri
+
+**Resepsiyon**
+
+![Resepsiyon ekranı](docs/resepsiyon.png)
+
+**Yönetim**
+
+![Yönetim ekranı](docs/yonetim.png)
+
+**Aylık rapor**
+
+![Aylık rapor ekranı](docs/rapor.png)
+
+## Veritabanı
+
+Şemada 14 tablo, 13 trigger, 4 prosedür, 1 fonksiyon, 2 view ve 6 indeks var.
 
 ![Otel Rezervasyon Sistemi ER Diyagramı](database/schema.png)
 
-### ⚡ İndeks Karşılaştırması
+### Tablolar
+
+| Tablo | İçeriği |
+|---|---|
+| `oda_tipi` | Oda türü, kapasite ve temel fiyat |
+| `oda` | Oda numarası, kat ve durum |
+| `sezon_fiyati` | Tarih aralığına göre gecelik fiyat |
+| `misafir` | Misafir bilgileri |
+| `personel` | Personel bilgileri |
+| `kullanici` | Giriş hesapları ve roller |
+| `rezervasyon` | Rezervasyon tarihleri ve durumu |
+| `konaklama` | Gerçekleşen giriş ve çıkışlar |
+| `ek_hizmet` | Satılan hizmetler ve fiyatları |
+| `konaklama_hizmet` | Konaklamada alınan hizmetler |
+| `odeme` | Ödeme tutarı, türü ve durumu |
+| `fatura` | Fatura kayıtları |
+| `temizlik_kaydi` | Oda temizlik kayıtları |
+| `islem_log` | Değişiklik geçmişi |
+
+### Trigger'lar
+
+| Görev | Bağlı olduğu tablo |
+|---|---|
+| Tarih çakışmasını engelleme | `rezervasyon` |
+| Oda durumunu güncelleme | `konaklama`, `temizlik_kaydi` |
+| Ek hizmet tutarını hesaplama | `konaklama_hizmet` |
+| Ekleme, güncelleme ve silmeyi kaydetme | `rezervasyon`, `odeme` |
+
+### İndeks karşılaştırması
 
 200.000 satırlık test tablosunda bir odanın belli tarihlerdeki rezervasyonları arandı (`EXPLAIN ANALYZE`, MySQL 8.4):
 
-| | Okuma şekli | Süre |
+| Durum | Okuma şekli | Süre |
 |---|---|---|
-| İndekssiz | Tüm tablo tarandı (200.000 satır) | 30,5 ms |
+| İndekssiz | Tüm tablo tarandı | 30,5 ms |
 | İndeksli (`oda_id, giris_tarihi, cikis_tarihi`) | İndeks aralık taraması | 0,05 ms |
 
----
+## API
 
-## 🔗 Prosedür ve View Kullanan API Uçları
+Giriş `POST /api/auth/login` ile yapılır. Dönen token sonraki isteklerde `Authorization: Bearer <token>` başlığıyla gönderilir. Tüm uçlar Swagger'da listelenir.
+
+Prosedür ve view kullanan uçlar:
 
 | Uç | Veritabanı nesnesi | Yetki |
 |---|---|---|
@@ -93,94 +172,51 @@ Veritabanı yapısı, sentetik örnek veriler ve diyagram `database/` klasörün
 | `GET /api/konaklamalar/bugun` | `bugun_giris_cikis` | Resepsiyon, yönetici |
 | `GET /api/odalar/durum-ozeti` | `oda_durum_ozeti` | Resepsiyon, yönetici |
 
-Postman koleksiyonu `postman/` klasöründedir, istekler sırayla çalıştırılmalıdır.
+## Proje Yapısı
 
----
-
-## 🚀 Kurulum
-
-**Gereksinimler:** Java 21, Maven, MySQL
-
-1. Repoyu klonlayın:
-   ```bash
-   git clone [https://github.com/antipathyy/VeriTabaniProje.git](https://github.com/antipathyy/VeriTabaniProje.git)
-   ```
-2. MySQL'de `otel_db` veritabanını oluşturun, sırayla `database/schema.sql` ve `database/seed.sql` dosyalarını çalıştırın.
-3. `src/main/resources/` altında `application-local.properties` adlı bir dosya oluşturun.
-   Bu dosya şifre içerdiği için `.gitignore` içindedir ve repoya gönderilmez:
-   ```properties
-   spring.datasource.url=jdbc:mysql://localhost:3306/otel_db?createDatabaseIfNotExist=true
-   spring.datasource.username=root
-   spring.datasource.password=KENDI_SIFRENIZ
-   ```
-   Uygulama şemayı kendisi oluşturmaz, sadece doğrular.
-4. IntelliJ IDEA'da projeyi açın, Maven'ı yenileyin ve `OtelApplication` sınıfını çalıştırın.
-5. Uygulama ayağa kalktıktan sonra tarayıcıdan erişin:
-   - **Web Yönetim Paneli:** `http://localhost:8080`
-   - **Swagger API Dokümantasyonu:** `http://localhost:8080/swagger-ui/index.html`
-6. Örnek hesaplar (şifre hepsinde `123456`): `admin` (yönetici), `deniz` (resepsiyon), `hakan1` (misafir)
-
----
-
-## 📁 Proje Yapısı
-
-```
+```text
 VeriTabaniProje/
-├── database/
-│   ├── schema.sql
-│   ├── seed.sql
-│   ├── indeks_test.sql
-│   └── schema.png
-├── docs/
-│   ├── login.png
-│   ├── dashboard.png
-│   ├── foto.png
-│   ├── ana.png
-│   ├── resepsiyon.png
-│   ├── yonetim.png
-│   └── rapor.png
-├── postman/
-├── odev1/
+├── database/                 SQL dosyaları ve ER diyagramı
+├── docs/                     Ekran görüntüleri
+├── odev1/                    Hastane otomasyonu ödevi
+├── postman/                  API istekleri
 ├── src/main/
 │   ├── java/me/otelrezervasyon/
-│   │   ├── controller/
-│   │   ├── entity/
-│   │   ├── exception/
-│   │   ├── repository/
-│   │   ├── security/
-│   │   ├── service/
+│   │   ├── controller/       REST uçları
+│   │   ├── service/          İş kuralları
+│   │   ├── repository/       Veritabanı erişimi
+│   │   ├── entity/           Tablo eşleştirmeleri
+│   │   ├── security/         JWT ve yetkiler
+│   │   ├── exception/        Hata mesajları
 │   │   └── OtelApplication.java
 │   └── resources/
-│       ├── static/
+│       ├── static/           Web arayüzü
 │       └── application.properties
-├── pom.xml
-└── README.md
+└── pom.xml
 ```
 
----
+### Kullanılan teknolojiler
 
-## 📌 Proje Durumu
+| Katman | Teknoloji |
+|---|---|
+| Veritabanı | MySQL |
+| Backend | Java 21, Spring Boot 3.5.0 |
+| Veri erişimi | Spring Data JPA (Hibernate), JdbcTemplate |
+| Güvenlik | Spring Security, JWT, BCrypt |
+| Arayüz | HTML, CSS, JavaScript |
+| Dokümantasyon | springdoc-openapi (Swagger UI) |
 
-- [x] Proje iskeleti (Spring Boot + Maven)
-- [x] Veritabanı şeması, trigger'lar ve sentetik örnek veriler (`schema.sql`, `seed.sql`)
-- [x] ER diyagramı (`schema.png`)
-- [x] Entity sınıfları (12 tablo için JPA eşleştirmeleri ve `ddl-auto=validate`)
-- [x] Repository katmanı (12 tablo için `JpaRepository` arayüzleri)
-- [x] Oda ve Oda Tipi CRUD servisleri ile `bos_oda_listele` stored procedure REST API uçları
-- [x] Misafir, Personel ve Rezervasyon servis/controller uçları
-- [x] Konaklama (check-in / `check_out_yap` prosedürü) ve Ödeme servis/controller uçları
-- [x] Yardımcı tablo uçları (`SezonFiyati`, `TemizlikKaydi`, `EkHizmet`, `KonaklamaHizmet`)
-- [x] Global hata yönetimi (`@RestControllerAdvice` / `GlobalExceptionHandler`)
-- [x] Spring Security + JWT kimlik doğrulama, güncellenmiş kayıt formu ve kurumsal koyu temalı arayüz entegrasyonu
-- [x] Rol bazlı yetkilendirme (misafir, resepsiyon, yönetici)
-- [x] Resepsiyon, yönetim ve rapor ekranları
-- [x] Postman koleksiyonu
+## Proje Durumu
+
+Veritabanı, backend, web arayüzü ve Postman koleksiyonu tamamlandı. Kalanlar:
+
 - [ ] Rapor
 - [ ] Tanıtım videosu
 
----
+## Güncelleme Kayıtları
 
-## 🧩 Güncelleme Kayıtları
+<details>
+<summary>Tüm kayıtları göster</summary>
 
 - **Veritabanı (SQL):** Temel varlıkları kapsayan `oda`, `musteri` ve `rezervasyon` tabloları DDL şemasına eklendi. (12.11.2026)
 - **Backend (Entity):** JPA/Hibernate eşleştirmeleri için `Oda` ve `Musteri` entity sınıfları oluşturuldu. (12.11.2026)
@@ -198,9 +234,11 @@ VeriTabaniProje/
 - **Frontend & Backend (Kimlik Doğrulama):** Kayıt (`Üye Ol`) formuna `Ad`, `Soyad`, `TC / Pasaport No`, `Telefon (Opsiyonel)` ve `Doğum Tarihi` alanları eklendi; eski DOM ID (`uye-adsoyad`) kaynaklı `TypeError` hatası giderildi ve kayıt doğrulaması `AuthService` ile senkronize edildi. Giriş/kayıt modalındaki taşma sorunu kaydırılabilir (`overflow-y: auto`) düzenle çözüldü. (23.12.2026)
 - **Backend & Frontend:** Rol yetkileri, rapor/view uçları, resepsiyon ve yönetici ekranları eklendi; örnek veri 200 rezervasyona tamamlandı. (22.12.2026)
 
----
+</details>
 
-## 👥 Grup Üyeleri
+## Grup Üyeleri
 
-- **ALİHAN BABAYİĞİT** — 455084
-- **ENES HOŞ** — 455086
+| Ad Soyad | Öğrenci No |
+|---|---|
+| Alihan Babayiğit | 455084 |
+| Enes Hoş | 455086 |
